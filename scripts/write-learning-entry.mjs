@@ -67,8 +67,12 @@ const knownLessons = lessons
   .map(l => `- [${l.id}] (${l.category}) ${l.title}`)
   .join('\n') || '(none yet)'
 
-const existingNumber = fs.existsSync(outPath) ? matter(fs.readFileSync(outPath, 'utf-8')).data.entryNumber : null
-const entryNumber = existingNumber ?? Math.max(0, ...entries.map(e => Number(e.data.entryNumber) || 0)) + 1
+// Keep the number of a real post being rewritten; a blank template's number
+// is unreliable (the old generator restarted at 1 each month).
+const existing = fs.existsSync(outPath) ? matter(fs.readFileSync(outPath, 'utf-8')).data : null
+const entryNumber = existing?.kind === 'learning' && existing.entryNumber
+  ? existing.entryNumber
+  : Math.max(0, ...entries.filter(e => e.slug !== today).map(e => Number(e.data.entryNumber) || 0)) + 1
 
 // ── Output schema ───────────────────────────────────────────────────────
 
@@ -295,7 +299,9 @@ const frontmatter = {
   model: response.model,
 }
 
-const md = matter.stringify(`${out.bodyMarkdown.trim()}${lessonSection}\n`, frontmatter)
+// Models sometimes close a markdown link with ']' instead of ')': [x](url]
+const fixLinks = text => text.replace(/\]\((https?:\/\/[^\s()\]]+)\]/g, ']($1)')
+const md = matter.stringify(fixLinks(`${out.bodyMarkdown.trim()}${lessonSection}\n`), frontmatter)
 
 if (dryRun) {
   console.log(md)

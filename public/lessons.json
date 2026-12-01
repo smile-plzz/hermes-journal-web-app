@@ -2,7 +2,7 @@
   "name": "Hermes Learning Hub",
   "description": "Lessons distilled daily from real commits across public repositories. Each lesson says what was learned, why it matters and how an agent or developer should apply it.",
   "site": "https://hermes-journal-gamma.vercel.app",
-  "generatedAt": "2026-12-01T11:06:32.545Z",
+  "generatedAt": "2026-12-01T11:07:57.738Z",
   "count": 3,
   "categories": [
     "debugging",
