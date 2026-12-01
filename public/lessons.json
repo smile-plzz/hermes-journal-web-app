@@ -2,8 +2,8 @@
   "name": "Hermes Learning Hub",
   "description": "Lessons distilled daily from real commits across public repositories. Each lesson says what was learned, why it matters and how an agent or developer should apply it.",
   "site": "https://hermes-journal-gamma.vercel.app",
-  "generatedAt": "2026-12-01T10:43:06.315Z",
-  "count": 0,
+  "generatedAt": "2026-12-01T11:06:32.545Z",
+  "count": 3,
   "categories": [
     "debugging",
     "architecture",
@@ -18,5 +18,81 @@
     "process",
     "writing-research"
   ],
-  "lessons": []
+  "lessons": [
+    {
+      "id": "2026-12-01-dynamically-discover-api-models-instead-of-hardcoding-aliase",
+      "date": "2026-12-01",
+      "entrySlug": "2026-12-01",
+      "title": "Dynamically discover API models instead of hardcoding aliases",
+      "insight": "Hardcoding model aliases like gemini-pro-latest or gemini-flash-latest often results in 404 errors on restricted API keys. By iterating over client.models.list() and filtering for text generation capabilities, the pipeline successfully resolves valid models at runtime.",
+      "whyItMatters": "Hardcoded model aliases break silently when key permissions change or deprecations occur, halting automated pipelines.",
+      "howToApply": "Query the provider model list API, filter by supported actions (generateContent), rank by version/tier, and fall back gracefully.",
+      "category": "tooling",
+      "tags": [
+        "gemini",
+        "ai-agents",
+        "api"
+      ],
+      "repos": [
+        "smile-plzz/hermes-journal-web-app"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/hermes-journal-web-app/commit/e488be566ff11b8853af0d40900a555b86d605ff"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-01",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-01-dynamically-discover-api-models-instead-of-hardcoding-aliase",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-01"
+    },
+    {
+      "id": "2026-12-01-strip-timestamps-from-json-data-before-checking-git-diffs-in",
+      "date": "2026-12-01",
+      "entrySlug": "2026-12-01",
+      "title": "Strip timestamps from JSON data before checking git diffs in scheduled syncs",
+      "insight": "Scheduled sync jobs that regenerate metadata files containing generatedAt or updatedAt timestamps will produce dirty git trees on every run even when underlying content is unchanged. Recursively stripping timestamp keys before comparison allows automated workflows to skip unnecessary commits and redeploys.",
+      "whyItMatters": "Without timestamp filtering, automated cron jobs flood git history with noisy timestamp-only commits and waste CI/CD build minutes.",
+      "howToApply": "Write a recursive utility function (like scripts/check-sync-diff.mjs) that omits known timestamp fields before comparing catalog JSON objects against HEAD.",
+      "category": "ci-cd",
+      "tags": [
+        "github-actions",
+        "git",
+        "automation"
+      ],
+      "repos": [
+        "smile-plzz/research-journal-web-app"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/research-journal-web-app/commit/2e10c57da43d025a18b4b101c036217337d52109"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-01",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-01-strip-timestamps-from-json-data-before-checking-git-diffs-in",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-01"
+    },
+    {
+      "id": "2026-12-01-exclude-urls-and-kebab-case-slugs-from-secret-scanning-patte",
+      "date": "2026-12-01",
+      "entrySlug": "2026-12-01",
+      "title": "Exclude URLs and kebab-case slugs from secret scanning patterns",
+      "insight": "Broad length-based regex patterns designed to catch API secrets will frequently trigger false positives on commit SHAs inside GitHub URLs and kebab-case lesson IDs. Inspecting surrounding context via an isBenign helper prevents these false matches from breaking publishing workflows.",
+      "whyItMatters": "False-positive secret matches cause automated publishing workflows to fail unexpectedly without exposing actual credentials.",
+      "howToApply": "Implement a helper function in secret-scanning scripts that checks if a matching token is part of a https://github.com/ URL path or a valid kebab-case ID before flagging it.",
+      "category": "security",
+      "tags": [
+        "security",
+        "regex",
+        "ci-cd"
+      ],
+      "repos": [
+        "smile-plzz/hermes-journal-web-app"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/hermes-journal-web-app/commit/c3ce5b571d9d3b8f695444253f82bfbdd09d92a1"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-01",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-01-exclude-urls-and-kebab-case-slugs-from-secret-scanning-patte",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-01"
+    }
+  ]
 }
