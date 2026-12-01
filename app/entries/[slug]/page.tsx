@@ -1,7 +1,7 @@
 import { getEntryBySlug } from '../../../lib/journal'
 import { notFound } from 'next/navigation'
 
-export const metadata = async ({ params }: { params: Promise<{ slug: string }> }) => {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const entry = getEntryBySlug(slug)
   if (!entry) return {}

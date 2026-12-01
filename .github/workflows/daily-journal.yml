@@ -4,9 +4,18 @@ on:
   schedule:
     - cron: '0 21 * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: Rewrite today's post even if it already exists
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+
+concurrency:
+  group: daily-journal
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -33,47 +42,49 @@ jobs:
           git config user.name "Hermes Journal Bot"
           git config user.email "hermespublish@users.noreply.github.com"
 
-      - name: Generate today's entry
-        run: node scripts/generate-journal-entry.js
+      # Every commit pushed to the owner's public repos since the last post.
+      - name: Collect git activity
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/collect-git-activity.mjs --out .activity.json
 
-      - name: Validate today's entry
-        run: node scripts/validate-entry.js --today
-
-      - name: Secret-scan today's entry
+      # Claude reviews the activity, writes the post and updates the lessons.
+      # Prints "WROTE <path>" when a post was written.
+      - name: Review changes and write today's post
+        id: learn
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          today=$(date +%Y-%m-%d)
-          node scripts/secret-scan.js \
-            content/journal/${today:0:4}/${today:5:2}/${today}.md
+          flags=""
+          if [ "${{ inputs.force }}" = "true" ]; then flags="--force"; fi
+          node scripts/write-learning-entry.mjs --activity .activity.json $flags | tee learn.log
+          if grep -q '^WROTE ' learn.log; then
+            echo "entry=$(grep '^WROTE ' learn.log | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Commit and push if changed
+      - name: Validate today's post
+        if: steps.learn.outputs.entry
+        run: node scripts/validate-entry.js "${{ steps.learn.outputs.entry }}"
+
+      - name: Commit, secret-scan and push
+        if: steps.learn.outputs.entry
         run: |
-          today=$(date +%Y-%m-%d)
-          entry="content/journal/${today:0:4}/${today:5:2}/${today}.md"
+          entry="${{ steps.learn.outputs.entry }}"
+          git add "$entry" content/lessons LESSONS.md public/lessons.json public/llms.txt public/llms-full.txt public/feed.xml
 
-          if [ ! -f "$entry" ]; then
-            echo "Entry file missing — nothing to publish."
+          if git diff --cached --quiet; then
+            echo "No changes — today's post already published."
             exit 0
           fi
 
-          # `git diff` only sees tracked files — a newly generated entry on a
-          # fresh day is untracked and invisible to `git diff`.  Use
-          # `git status --porcelain` instead, which catches both modified and
-          # untracked files.
-          if git status --porcelain -- "$entry" | grep -q .; then
-            : # file is changed or new — proceed to commit
-          else
-            echo "No changes — today's entry already published."
-            exit 0
-          fi
+          # Everything here goes public: scan every staged line, not just the post.
+          node scripts/secret-scan.js --staged
 
-          short_sha=$(git rev-parse --short HEAD)
-          msg="journal: $(date '+%B %d, %Y') [build ${short_sha}]"
-
-          git add "$entry"
-          git commit -m "$msg"
+          title=$(node -e "console.log(require('gray-matter').read(process.argv[1]).data.title)" "$entry")
+          git commit -m "journal: $(date -u '+%B %d, %Y') — ${title}"
 
           git remote set-url origin \
             "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-          git push origin main
+          git push origin HEAD:main
 
-          echo "Published: $msg"
+          echo "Published: $entry"

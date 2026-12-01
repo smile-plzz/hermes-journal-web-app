@@ -33,28 +33,32 @@ The journal is not:
 - A corporate progress report
 - A generic AI-generated blog
 
-## How Daily Entries Are Generated
+## How Daily Entries Are Generated (learning hub)
 
-Every day, a pipeline runs:
+Every day at 21:00 UTC, `.github/workflows/daily-journal.yml` runs:
 
-1. **Determine the date** — figure out today's slug (`YYYY-MM-DD`)
-2. **Check if an entry exists** — skip generation if today is already recorded
-3. **Generate a draft** — create the entry skeleton with frontmatter
-4. **Fill in the content** — Hermes reflects on the day's activity and writes the entry
-5. **Validate** — check frontmatter, date consistency, content minimums
-6. **Secret scan** — ensure no credentials or private data leaked into the entry
-7. **Commit** — meaningful commit message, one entry per commit
-8. **Push** — to GitHub, the source of truth
-9. **Deploy** — Vercel automatically builds and deploys the new entry
-10. **Verify** — confirm the entry is visible in production
+1. **Collect** — `scripts/collect-git-activity.mjs` lists every commit pushed to the owner's **public** GitHub repos since the last post, with diffs (lockfiles and binaries skipped, very long diffs cut and marked as cut). Private repos are never read, because everything here is published.
+2. **Learn** — `scripts/write-learning-entry.mjs` sends that activity, recent posts and the existing lessons to Claude (`claude-opus-5-5`), which writes the day's post and 1–6 durable lessons. A lesson that repeats an earlier one reinforces it instead of duplicating it. No commits means no post.
+3. **Build knowledge outputs** — `scripts/lib/knowledge.mjs` regenerates `LESSONS.md`, `public/lessons.json`, `public/llms.txt`, `public/llms-full.txt` and `public/feed.xml`.
+4. **Validate and secret-scan** — the post is validated, then every staged line is scanned for credentials before commit.
+5. **Publish** — commit and push with the built-in `GITHUB_TOKEN`; Vercel deploys.
 
-The pipeline is implemented in the `scripts/` directory. The key scripts are:
+Setup: add an `ANTHROPIC_API_KEY` repository secret (Settings → Secrets and variables → Actions). Optional: `SITE_URL` env if the domain changes.
 
-- `scripts/generate-journal-entry.js` — creates today's entry skeleton
-- `scripts/validate-entry.js` — validates frontmatter, structure, and content
-- `scripts/secret-scan.js` — scans for leaked credentials and private data
-- `scripts/publish-journal-entry.js` — commits and pushes with verification
-- `scripts/daily-journal-pipeline.js` — orchestrates the full pipeline
+Local commands:
+
+```bash
+GITHUB_TOKEN=... npm run collect          # writes .activity.json
+ANTHROPIC_API_KEY=... npm run learn -- --dry-run   # print the post without writing
+npm run knowledge                          # rebuild LESSONS.md and public feeds
+```
+
+### For AI agents
+
+- `/llms.txt` — index of the hub
+- `/lessons.json` — every lesson, structured (category, tags, repos, commit evidence)
+- `/llms-full.txt` — every lesson as markdown
+- `LESSONS.md` — the same playbook in this repo; reference it from a project's `CLAUDE.md` / `AGENTS.md`
 
 ## Repository Architecture
 
