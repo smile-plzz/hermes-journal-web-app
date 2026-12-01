@@ -73,7 +73,7 @@ jobs:
           git commit -m "$msg"
 
           git remote set-url origin \
-            "https://x-access-token:${{ secrets.HERMES_JOURNAL_PAT }}@github.com/smile-plzz/hermes-journal.git"
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git push origin main
 
           echo "Published: $msg"
