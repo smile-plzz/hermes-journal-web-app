@@ -119,14 +119,26 @@ const SECRET_PATTERNS = [
 
 // ── Helpers ─────────────────────────────────────────────────────────────
 
+// Values that match the broad length-based patterns but are not secrets:
+// kebab-case slugs (lesson ids, file names) and paths inside github.com URLs
+// (commit SHAs, repo paths).
+function isBenign(value, text, index) {
+  if (/^[a-z0-9]+(?:-[a-z0-9]+){3,}$/.test(value)) return true
+  let start = index
+  while (start > 0 && !/[\s"'()<>\[\]]/.test(text[start - 1])) start--
+  const token = text.slice(start, index + value.length)
+  return /^https:\/\/github\.com\//.test(token)
+}
+
 function matchesInText(text, patterns) {
   const results = []
   for (const p of patterns) {
+    const re = new RegExp(p.pattern.source, p.pattern.flags.includes('g') ? p.pattern.flags : p.pattern.flags + 'g')
     let m
-    // Reset lastIndex
-    p.pattern.lastIndex = 0
-    while ((m = p.pattern.exec(text)) !== null) {
-      // Only report the first match per pattern to avoid flooding
+    while ((m = re.exec(text)) !== null) {
+      if (m[0].length === 0) { re.lastIndex++; continue }
+      if (isBenign(m[0], text, m.index)) continue
+      // Only report the first real match per pattern to avoid flooding
       results.push({
         name: p.name,
         reason: p.reason,

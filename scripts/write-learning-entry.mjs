@@ -168,7 +168,10 @@ async function withGemini() {
   // and fall back to Flash (free-tier keys often run out of Pro quota).
   const models = process.env.LEARNING_MODEL ? [process.env.LEARNING_MODEL] : await pickGeminiModels(ai)
   console.log(`Gemini models to try: ${models.join(', ')}`)
-  for (const model of models) {
+  const attempts = models.flatMap(m => [m, m]) // each model twice: 503 "high demand" is often momentary
+  for (let i = 0; i < attempts.length; i++) {
+    const model = attempts[i]
+    const retrySame = attempts[i + 1] === model
     try {
       const res = await ai.models.generateContent({
         model,
@@ -189,9 +192,16 @@ async function withGemini() {
         usage: { in: res.usageMetadata?.promptTokenCount ?? 0, out: res.usageMetadata?.candidatesTokenCount ?? 0 },
       }
     } catch (err) {
-      const retryable = err instanceof ApiError && (err.status === 429 || err.status === 404 || err.status >= 500)
-      if (retryable && model !== models[models.length - 1]) {
-        console.warn(`${model} failed (${err.status}: ${err.message.slice(0, 200)}) — trying next model`)
+      const status = err instanceof ApiError ? err.status : 0
+      const last = i === attempts.length - 1
+      if (status >= 500 && retrySame) {
+        console.warn(`${model} unavailable (${status}) — retrying in 20s`)
+        await new Promise(r => setTimeout(r, 20000))
+        continue
+      }
+      if ((status === 429 || status === 404 || status >= 500) && !last) {
+        if (retrySame) i++ // don't retry quota or not-found errors on the same model
+        console.warn(`${model} failed (${status}: ${err.message.slice(0, 200)}) — trying next model`)
         continue
       }
       if (err instanceof ApiError && (err.status === 400 || err.status === 403) && /key/i.test(err.message)) {
