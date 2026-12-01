@@ -48,12 +48,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/collect-git-activity.mjs --out .activity.json
 
-      # Claude reviews the activity, writes the post and updates the lessons.
-      # Prints "WROTE <path>" when a post was written.
+      # The model reviews the activity, writes the post and updates the lessons.
+      # Gemini when GEMINI_API_KEY is set, else Claude. Optional repo variable
+      # LEARNING_MODEL overrides the model. Prints "WROTE <path>" on success.
       - name: Review changes and write today's post
         id: learn
         env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LEARNING_MODEL: ${{ vars.LEARNING_MODEL }}
         run: |
           flags=""
           if [ "${{ inputs.force }}" = "true" ]; then flags="--force"; fi

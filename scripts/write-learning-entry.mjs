@@ -2,8 +2,8 @@
 /**
  * write-learning-entry.mjs
  *
- * Reads the day's git activity (from collect-git-activity.mjs), asks Claude to
- * review it and distil what was learned, then writes:
+ * Reads the day's git activity (from collect-git-activity.mjs), asks a model to
+ * review it (Gemini or Claude) and distil what was learned, then writes:
  *   - today's public post: content/journal/YYYY/MM/YYYY-MM-DD.md
  *   - new / reinforced lessons into content/lessons/lessons.json
  *   - all derived outputs (LESSONS.md, lessons.json feed, llms.txt, RSS)
@@ -18,8 +18,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
-import Anthropic from '@anthropic-ai/sdk'
-import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import { z } from 'zod'
 import {
   CATEGORIES, JOURNAL_DIR, buildOutputs, loadEntries, loadLessons, saveLessons, loadState, saveState,
@@ -32,8 +30,6 @@ const opt = (f, d) => (argv.indexOf(f) >= 0 ? argv[argv.indexOf(f) + 1] : d)
 const activityFile = path.resolve(opt('--activity', '.activity.json'))
 const force = flag('--force')
 const dryRun = flag('--dry-run')
-
-const MODEL = process.env.LEARNING_MODEL || 'claude-opus-5-5'
 
 // ── Today's slot ────────────────────────────────────────────────────────
 
@@ -134,19 +130,65 @@ Git activity from ${activity.window.since} to ${activity.window.until} — ${act
 ${JSON.stringify(activity.repos, null, 1)}
 </activity>`
 
-// ── Call Claude ─────────────────────────────────────────────────────────
+// ── Call the model ──────────────────────────────────────────────────────
+//
+// Provider: Gemini when GEMINI_API_KEY is set, else Claude (ANTHROPIC_API_KEY).
+// LEARNING_MODEL overrides the model. Output is validated against the Entry
+// schema either way.
 
-// --fixture <file.json>: skip the API and use a saved model output (for testing).
 const fixture = opt('--fixture', null)
-const client = fixture ? null : new Anthropic()
+const provider = fixture ? 'fixture' : process.env.GEMINI_API_KEY ? 'gemini' : process.env.ANTHROPIC_API_KEY ? 'claude' : null
 
-let response
-if (fixture) {
-  const parsed = Entry.parse(JSON.parse(fs.readFileSync(fixture, 'utf-8')))
-  response = { stop_reason: 'end_turn', parsed_output: parsed, model: 'fixture', usage: { input_tokens: 0, output_tokens: 0 } }
-} else try {
-  response = await client.beta.messages.parse({
-    model: MODEL,
+if (!provider) {
+  console.error('No model API key — set the GEMINI_API_KEY (or ANTHROPIC_API_KEY) repo secret.')
+  process.exit(1)
+}
+
+async function withGemini() {
+  const { GoogleGenAI, ApiError } = await import('@google/genai')
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
+  // Pro first; Flash if Pro is out of quota (free-tier keys hit this often).
+  const models = process.env.LEARNING_MODEL ? [process.env.LEARNING_MODEL] : ['gemini-pro-latest', 'gemini-flash-latest']
+  for (const model of models) {
+    try {
+      const res = await ai.models.generateContent({
+        model,
+        contents: user,
+        config: {
+          systemInstruction: system,
+          responseMimeType: 'application/json',
+          responseJsonSchema: z.toJSONSchema(Entry),
+          maxOutputTokens: 32000,
+        },
+      })
+      const finish = res.candidates?.[0]?.finishReason
+      if (!res.text) throw new Error(`Gemini returned no text (finishReason=${finish}, block=${res.promptFeedback?.blockReason})`)
+      if (finish && finish !== 'STOP') throw new Error(`Gemini stopped early: ${finish}`)
+      return {
+        parsed: Entry.parse(JSON.parse(res.text)),
+        model: res.modelVersion || model,
+        usage: { in: res.usageMetadata?.promptTokenCount ?? 0, out: res.usageMetadata?.candidatesTokenCount ?? 0 },
+      }
+    } catch (err) {
+      const retryable = err instanceof ApiError && (err.status === 429 || err.status === 404 || err.status >= 500)
+      if (retryable && model !== models[models.length - 1]) {
+        console.warn(`${model} failed (${err.status}: ${err.message.slice(0, 200)}) — trying next model`)
+        continue
+      }
+      if (err instanceof ApiError && (err.status === 400 || err.status === 403) && /key/i.test(err.message)) {
+        throw new Error('Gemini API key missing or invalid — check the GEMINI_API_KEY repo secret.')
+      }
+      throw err
+    }
+  }
+}
+
+async function withClaude() {
+  const { default: Anthropic } = await import('@anthropic-ai/sdk')
+  const { betaZodOutputFormat } = await import('@anthropic-ai/sdk/helpers/beta/zod')
+  const client = new Anthropic()
+  const res = await client.beta.messages.parse({
+    model: process.env.LEARNING_MODEL || 'claude-opus-5-5',
     max_tokens: 16000,
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
@@ -154,25 +196,24 @@ if (fixture) {
     system,
     messages: [{ role: 'user', content: user }],
   })
+  if (res.stop_reason === 'refusal') throw new Error(`Model declined: ${res.stop_details?.category} — ${res.stop_details?.explanation}`)
+  if (res.stop_reason === 'max_tokens' || !res.parsed_output) throw new Error(`No usable output (stop_reason=${res.stop_reason})`)
+  return { parsed: res.parsed_output, model: res.model, usage: { in: res.usage.input_tokens, out: res.usage.output_tokens } }
+}
+
+let result
+try {
+  result = provider === 'fixture'
+    ? { parsed: Entry.parse(JSON.parse(fs.readFileSync(fixture, 'utf-8'))), model: 'fixture', usage: { in: 0, out: 0 } }
+    : provider === 'gemini' ? await withGemini() : await withClaude()
 } catch (err) {
-  if (err instanceof Anthropic.AuthenticationError) console.error('Anthropic API key missing or invalid — set the ANTHROPIC_API_KEY repo secret.')
-  else if (err instanceof Anthropic.RateLimitError) console.error('Rate limited by the Anthropic API — try again later.')
-  else if (err instanceof Anthropic.APIError) console.error(`Anthropic API error ${err.status}: ${err.message}`)
-  else console.error(err)
+  console.error(err instanceof z.ZodError ? `Model output did not match the schema: ${err.message}` : err.message || err)
   process.exit(1)
 }
 
-if (response.stop_reason === 'refusal') {
-  console.error(`Model declined: ${response.stop_details?.category} — ${response.stop_details?.explanation}`)
-  process.exit(1)
-}
-if (response.stop_reason === 'max_tokens' || !response.parsed_output) {
-  console.error(`No usable output (stop_reason=${response.stop_reason}).`)
-  process.exit(1)
-}
-
-const out = response.parsed_output
-console.log(`Model ${response.model}: ${response.usage.input_tokens} in / ${response.usage.output_tokens} out tokens`)
+const out = result.parsed
+const response = { model: result.model }
+console.log(`Model ${result.model}: ${result.usage.in} in / ${result.usage.out} out tokens`)
 
 // ── Merge lessons ───────────────────────────────────────────────────────
 
