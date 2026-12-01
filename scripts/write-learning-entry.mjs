@@ -144,11 +144,30 @@ if (!provider) {
   process.exit(1)
 }
 
+async function pickGeminiModels(ai) {
+  const available = []
+  for await (const m of await ai.models.list()) {
+    const id = (m.name || '').replace(/^models\//, '')
+    if (!/^gemini-\d/.test(id) || !(m.supportedActions || []).includes('generateContent')) continue
+    if (/image|tts|live|audio|embed|transcribe|customtools|robotics|computer|thinking-exp|-\d{3}$/.test(id)) continue
+    available.push(id)
+  }
+  const tier = id => (/-pro/.test(id) ? 0 : /-flash-lite/.test(id) ? 2 : /-flash/.test(id) ? 1 : 3)
+  const version = id => parseFloat(id.match(/^gemini-(\d+(?:\.\d+)?)/)[1])
+  const rank = (a, b) => version(b) - version(a) || /preview|exp/.test(a) - /preview|exp/.test(b)
+  const best = t => available.filter(id => tier(id) === t).sort(rank)
+  const picks = [...best(0).slice(0, 2), ...best(1).slice(0, 2), ...best(2).slice(0, 1)]
+  if (!picks.length) throw new Error(`No usable Gemini text models for this key. Available: ${available.join(', ') || 'none'}`)
+  return picks
+}
+
 async function withGemini() {
   const { GoogleGenAI, ApiError } = await import('@google/genai')
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
-  // Pro first; Flash if Pro is out of quota (free-tier keys hit this often).
-  const models = process.env.LEARNING_MODEL ? [process.env.LEARNING_MODEL] : ['gemini-pro-latest', 'gemini-flash-latest']
+  // Ask the API which models this key can use, then try the best Pro first
+  // and fall back to Flash (free-tier keys often run out of Pro quota).
+  const models = process.env.LEARNING_MODEL ? [process.env.LEARNING_MODEL] : await pickGeminiModels(ai)
+  console.log(`Gemini models to try: ${models.join(', ')}`)
   for (const model of models) {
     try {
       const res = await ai.models.generateContent({
