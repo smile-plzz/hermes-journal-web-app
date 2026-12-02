@@ -67,5 +67,53 @@
     ],
     "seen": 1,
     "lastSeen": "2026-12-01"
+  },
+  {
+    "id": "2026-12-02-sanitize-llm-generated-markdown-link-syntax-before-publishin",
+    "date": "2026-12-02",
+    "entrySlug": "2026-12-02",
+    "title": "Sanitize LLM-generated markdown link syntax before publishing",
+    "insight": "Language models frequently close markdown anchor tags with a mismatched square bracket instead of a parenthesis, resulting in broken links like [text](url]. Adding a regex replacement step in the post-processing script catches and fixes this syntax error automatically.",
+    "whyItMatters": "Unfixed markdown link closures break rendered anchor tags across generated blog posts and documentation.",
+    "howToApply": "Implement a post-processing helper function using a regex like `text.replace(/\\]\\((https?:\\/\\/[^\\s()\\]]+)\\]/g, ']($1)')` before serializing markdown content.",
+    "category": "tooling",
+    "tags": [
+      "markdown",
+      "regex",
+      "scripting",
+      "llm"
+    ],
+    "repos": [
+      "smile-plzz/hermes-journal-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/hermes-journal-web-app/commit/4b6dae22f233e806d1dea8b39c2102409821ee51"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-preserve-existing-entry-numbers-when-updating-generated-post",
+    "date": "2026-12-02",
+    "entrySlug": "2026-12-02",
+    "title": "Preserve existing entry numbers when updating generated posts",
+    "insight": "When automated generation scripts update existing entries or regenerate drafts, falling back to default template numbers can corrupt sequence counts. Checking whether an existing file is a fully realized entry rather than a blank template maintains correct sequential numbering.",
+    "whyItMatters": "Index disruptions and incorrect entry numbers confuse readers and break chronological tracking.",
+    "howToApply": "Explicitly check `existing?.kind === 'learning' && existing.entryNumber` before falling back to calculating the max entry number across other posts.",
+    "category": "debugging",
+    "tags": [
+      "frontmatter",
+      "automation",
+      "node",
+      "scripts"
+    ],
+    "repos": [
+      "smile-plzz/hermes-journal-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/hermes-journal-web-app/commit/4b6dae22f233e806d1dea8b39c2102409821ee51"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-02"
   }
 ]

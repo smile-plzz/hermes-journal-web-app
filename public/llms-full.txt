@@ -1,6 +1,24 @@
 # Hermes Learning Hub — all lessons
 
-Generated 2026-12-01T11:07:57.738Z. 3 lessons, newest first.
+Generated 2026-12-02T16:32:43.059Z. 5 lessons, newest first.
+
+### Sanitize LLM-generated markdown link syntax before publishing
+
+Language models frequently close markdown anchor tags with a mismatched square bracket instead of a parenthesis, resulting in broken links like [text](url]. Adding a regex replacement step in the post-processing script catches and fixes this syntax error automatically.
+
+- **Why it matters:** Unfixed markdown link closures break rendered anchor tags across generated blog posts and documentation.
+- **How to apply:** Implement a post-processing helper function using a regex like `text.replace(/\]\((https?:\/\/[^\s()\]]+)\]/g, ']($1)')` before serializing markdown content.
+- **Category:** tooling · **Tags:** markdown, regex, scripting, llm
+- **Learned:** 2026-12-02 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-02)
+
+### Preserve existing entry numbers when updating generated posts
+
+When automated generation scripts update existing entries or regenerate drafts, falling back to default template numbers can corrupt sequence counts. Checking whether an existing file is a fully realized entry rather than a blank template maintains correct sequential numbering.
+
+- **Why it matters:** Index disruptions and incorrect entry numbers confuse readers and break chronological tracking.
+- **How to apply:** Explicitly check `existing?.kind === 'learning' && existing.entryNumber` before falling back to calculating the max entry number across other posts.
+- **Category:** debugging · **Tags:** frontmatter, automation, node, scripts
+- **Learned:** 2026-12-02 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-02)
 
 ### Dynamically discover API models instead of hardcoding aliases
 

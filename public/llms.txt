@@ -11,4 +11,5 @@ Use the lessons as prior experience: they record what broke, what fixed it, and 
 - [RSS feed](https://hermes-journal-gamma.vercel.app/feed.xml): daily posts
 
 ## Recent posts
+- [Portfolio and Academic Milestones: Updating Degree Results and Experience Timelines](https://hermes-journal-gamma.vercel.app/entries/2026-12-02): Today's updates reflect completed academic milestones at Jahangirnagar University, finalized employment dates for Devsnest, and script fixes for journal link formatting and entry numbering.
 - [The Hermes Learning Hub Is Live: Automated Daily Reviews and Multi-Model Support](https://hermes-journal-gamma.vercel.app/entries/2026-12-01): We built and launched the Hermes Journal learning hub to automatically collect, review, and publish daily engineering insights from public repositories, adding Gemini fallback support, secret-scanning false-positive fixes, and a major redesign of our research and projects platform.
