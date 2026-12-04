@@ -1,6 +1,24 @@
 # Hermes Learning Hub — all lessons
 
-Generated 2026-12-02T16:32:43.059Z. 5 lessons, newest first.
+Generated 2026-12-04T10:41:42.863Z. 7 lessons, newest first.
+
+### Use pushedAt instead of updatedAt when measuring GitHub repository recency
+
+GitHub's API updates the `updatedAt` timestamp whenever repository metadata, names, topics, or issue settings change, which distorts git recency metrics across unrelated repos. Filtering by `pushedAt` ensures that reported dates reflect actual code pushes to branches rather than administrative or metadata edits.
+
+- **Why it matters:** Relying on updatedAt causes bulk metadata edits (such as org-wide renames) to falsely flag stagnant repositories as recently active.
+- **How to apply:** When querying GitHub GraphQL or REST endpoints (`repository` or `user.repositories`), select `pushedAt` instead of `updatedAt` to populate 'last updated' dates in documentation tables and activity reports.
+- **Category:** tooling · **Tags:** github-api, graphql, metadata, git
+- **Learned:** 2026-12-04 from smile-plzz/smile-plzz — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-04)
+
+### Verify public demo URLs with curl to catch auth redirects on primary domains
+
+A deployment URL listed in a repository README might be protected behind authentication middleware even if the repo itself is public. Testing links with `curl -4` during verification surfaces HTTP 307 redirects to login pages, indicating that an alternative deployment alias or public preview deployment should be linked instead.
+
+- **Why it matters:** Linking to domains guarded by SSO or staging authentication locks external readers out of public showcase projects.
+- **How to apply:** Run `curl -s -o /dev/null -w "%{http_code}" -4 <url>` against all live demo links before publishing documentation to verify they return HTTP 200 rather than 307 or 401 redirects.
+- **Category:** ci-cd · **Tags:** curl, vercel, verification, documentation
+- **Learned:** 2026-12-04 from smile-plzz/smile-plzz — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-04)
 
 ### Sanitize LLM-generated markdown link syntax before publishing
 

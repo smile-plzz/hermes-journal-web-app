@@ -5,7 +5,7 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-5 lessons · updated 2026-12-02 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+7 lessons · updated 2026-12-04 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
 
@@ -19,6 +19,15 @@ When automated generation scripts update existing entries or regenerate drafts, 
 - **Learned:** 2026-12-02 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-02)
 
 ## tooling
+
+### Use pushedAt instead of updatedAt when measuring GitHub repository recency
+
+GitHub's API updates the `updatedAt` timestamp whenever repository metadata, names, topics, or issue settings change, which distorts git recency metrics across unrelated repos. Filtering by `pushedAt` ensures that reported dates reflect actual code pushes to branches rather than administrative or metadata edits.
+
+- **Why it matters:** Relying on updatedAt causes bulk metadata edits (such as org-wide renames) to falsely flag stagnant repositories as recently active.
+- **How to apply:** When querying GitHub GraphQL or REST endpoints (`repository` or `user.repositories`), select `pushedAt` instead of `updatedAt` to populate 'last updated' dates in documentation tables and activity reports.
+- **Category:** tooling · **Tags:** github-api, graphql, metadata, git
+- **Learned:** 2026-12-04 from smile-plzz/smile-plzz — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-04)
 
 ### Sanitize LLM-generated markdown link syntax before publishing
 
@@ -39,6 +48,15 @@ Hardcoding model aliases like gemini-pro-latest or gemini-flash-latest often res
 - **Learned:** 2026-12-01 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-01)
 
 ## ci-cd
+
+### Verify public demo URLs with curl to catch auth redirects on primary domains
+
+A deployment URL listed in a repository README might be protected behind authentication middleware even if the repo itself is public. Testing links with `curl -4` during verification surfaces HTTP 307 redirects to login pages, indicating that an alternative deployment alias or public preview deployment should be linked instead.
+
+- **Why it matters:** Linking to domains guarded by SSO or staging authentication locks external readers out of public showcase projects.
+- **How to apply:** Run `curl -s -o /dev/null -w "%{http_code}" -4 <url>` against all live demo links before publishing documentation to verify they return HTTP 200 rather than 307 or 401 redirects.
+- **Category:** ci-cd · **Tags:** curl, vercel, verification, documentation
+- **Learned:** 2026-12-04 from smile-plzz/smile-plzz — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-04)
 
 ### Strip timestamps from JSON data before checking git diffs in scheduled syncs
 

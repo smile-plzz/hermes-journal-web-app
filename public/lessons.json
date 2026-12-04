@@ -2,8 +2,8 @@
   "name": "Hermes Learning Hub",
   "description": "Lessons distilled daily from real commits across public repositories. Each lesson says what was learned, why it matters and how an agent or developer should apply it.",
   "site": "https://hermes-journal-gamma.vercel.app",
-  "generatedAt": "2026-12-02T16:32:43.059Z",
-  "count": 5,
+  "generatedAt": "2026-12-04T10:41:42.863Z",
+  "count": 7,
   "categories": [
     "debugging",
     "architecture",
@@ -19,6 +19,58 @@
     "writing-research"
   ],
   "lessons": [
+    {
+      "id": "2026-12-04-use-pushedat-instead-of-updatedat-when-measuring-github-repo",
+      "date": "2026-12-04",
+      "entrySlug": "2026-12-04",
+      "title": "Use pushedAt instead of updatedAt when measuring GitHub repository recency",
+      "insight": "GitHub's API updates the `updatedAt` timestamp whenever repository metadata, names, topics, or issue settings change, which distorts git recency metrics across unrelated repos. Filtering by `pushedAt` ensures that reported dates reflect actual code pushes to branches rather than administrative or metadata edits.",
+      "whyItMatters": "Relying on updatedAt causes bulk metadata edits (such as org-wide renames) to falsely flag stagnant repositories as recently active.",
+      "howToApply": "When querying GitHub GraphQL or REST endpoints (`repository` or `user.repositories`), select `pushedAt` instead of `updatedAt` to populate 'last updated' dates in documentation tables and activity reports.",
+      "category": "tooling",
+      "tags": [
+        "github-api",
+        "graphql",
+        "metadata",
+        "git"
+      ],
+      "repos": [
+        "smile-plzz/smile-plzz"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/smile-plzz/commit/461c37ddefaa2ed96d20e419d78b02c8c3e88902"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-04",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-04-use-pushedat-instead-of-updatedat-when-measuring-github-repo",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-04"
+    },
+    {
+      "id": "2026-12-04-verify-public-demo-urls-with-curl-to-catch-auth-redirects-on",
+      "date": "2026-12-04",
+      "entrySlug": "2026-12-04",
+      "title": "Verify public demo URLs with curl to catch auth redirects on primary domains",
+      "insight": "A deployment URL listed in a repository README might be protected behind authentication middleware even if the repo itself is public. Testing links with `curl -4` during verification surfaces HTTP 307 redirects to login pages, indicating that an alternative deployment alias or public preview deployment should be linked instead.",
+      "whyItMatters": "Linking to domains guarded by SSO or staging authentication locks external readers out of public showcase projects.",
+      "howToApply": "Run `curl -s -o /dev/null -w \"%{http_code}\" -4 <url>` against all live demo links before publishing documentation to verify they return HTTP 200 rather than 307 or 401 redirects.",
+      "category": "ci-cd",
+      "tags": [
+        "curl",
+        "vercel",
+        "verification",
+        "documentation"
+      ],
+      "repos": [
+        "smile-plzz/smile-plzz"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/smile-plzz/commit/461c37ddefaa2ed96d20e419d78b02c8c3e88902"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-04",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-04-verify-public-demo-urls-with-curl-to-catch-auth-redirects-on",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-04"
+    },
     {
       "id": "2026-12-02-sanitize-llm-generated-markdown-link-syntax-before-publishin",
       "date": "2026-12-02",
