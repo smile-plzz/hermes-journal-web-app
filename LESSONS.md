@@ -5,7 +5,7 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-7 lessons · updated 2026-12-04 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+9 lessons · updated 2026-12-08 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
 
@@ -17,6 +17,17 @@ When automated generation scripts update existing entries or regenerate drafts, 
 - **How to apply:** Explicitly check `existing?.kind === 'learning' && existing.entryNumber` before falling back to calculating the max entry number across other posts.
 - **Category:** debugging · **Tags:** frontmatter, automation, node, scripts
 - **Learned:** 2026-12-02 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-02)
+
+## architecture
+
+### Isolate agent evidence streams into structured SQLite databases with automated integrity checks
+
+By enforcing strict CSV schemas and running `scripts/build_db.py` during builds, we instantly caught missing denominators, orphan claims, and malformed grade constraints across multiple specialist research agents.
+
+- **Why it matters:** Without automated validation across distributed research agents, conflicting statistics, missing sample sizes, and unverified source grades silently corrupt analytical findings.
+- **How to apply:** Implement a central schema validation script that checks foreign keys, controlled vocabularies, and required denominators upon every build.
+- **Category:** architecture · **Tags:** sqlite, python, database, data-integrity
+- **Learned:** 2026-12-08 from smile-plzz/behind-the-high, smile-plzz/bangladesh-mountain-geopolitics — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-08)
 
 ## tooling
 
@@ -77,3 +88,14 @@ Broad length-based regex patterns designed to catch API secrets will frequently 
 - **How to apply:** Implement a helper function in secret-scanning scripts that checks if a matching token is part of a https://github.com/ URL path or a valid kebab-case ID before flagging it.
 - **Category:** security · **Tags:** security, regex, ci-cd
 - **Learned:** 2026-12-01 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-01)
+
+## writing-research
+
+### Maintain explicit distinction between primary documents, institutional reports, and secondary journalism
+
+When investigating sensitive geopolitical and public health topics, aggregating claims without tracking source layers leads to circular citations where press articles repeat unverified press releases as hard statistics.
+
+- **Why it matters:** Failing to separate original documentation from derivative reporting leads to inflated confidence in unverified figures.
+- **How to apply:** Record publication dates, data-collection periods, access levels, and independence ratings separately for every source, and explicitly flag derivative reporting.
+- **Category:** writing-research · **Tags:** research-methodology, documentation, audit
+- **Learned:** 2026-12-08 from smile-plzz/behind-the-high, smile-plzz/bangladesh-mountain-geopolitics — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-08)

@@ -163,5 +163,56 @@
     ],
     "seen": 1,
     "lastSeen": "2026-12-04"
+  },
+  {
+    "id": "2026-12-08-isolate-agent-evidence-streams-into-structured-sqlite-databa",
+    "date": "2026-12-08",
+    "entrySlug": "2026-12-08",
+    "title": "Isolate agent evidence streams into structured SQLite databases with automated integrity checks",
+    "insight": "By enforcing strict CSV schemas and running `scripts/build_db.py` during builds, we instantly caught missing denominators, orphan claims, and malformed grade constraints across multiple specialist research agents.",
+    "whyItMatters": "Without automated validation across distributed research agents, conflicting statistics, missing sample sizes, and unverified source grades silently corrupt analytical findings.",
+    "howToApply": "Implement a central schema validation script that checks foreign keys, controlled vocabularies, and required denominators upon every build.",
+    "category": "architecture",
+    "tags": [
+      "sqlite",
+      "python",
+      "database",
+      "data-integrity"
+    ],
+    "repos": [
+      "smile-plzz/behind-the-high",
+      "smile-plzz/bangladesh-mountain-geopolitics"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/behind-the-high/commit/a12be9bcab1b9c93c6829099ade10aaa3d655c35",
+      "https://github.com/smile-plzz/bangladesh-mountain-geopolitics/commit/2c64ea11efffa28d026c6c30bf839e469df30d53"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-08"
+  },
+  {
+    "id": "2026-12-08-maintain-explicit-distinction-between-primary-documents-inst",
+    "date": "2026-12-08",
+    "entrySlug": "2026-12-08",
+    "title": "Maintain explicit distinction between primary documents, institutional reports, and secondary journalism",
+    "insight": "When investigating sensitive geopolitical and public health topics, aggregating claims without tracking source layers leads to circular citations where press articles repeat unverified press releases as hard statistics.",
+    "whyItMatters": "Failing to separate original documentation from derivative reporting leads to inflated confidence in unverified figures.",
+    "howToApply": "Record publication dates, data-collection periods, access levels, and independence ratings separately for every source, and explicitly flag derivative reporting.",
+    "category": "writing-research",
+    "tags": [
+      "research-methodology",
+      "documentation",
+      "audit"
+    ],
+    "repos": [
+      "smile-plzz/behind-the-high",
+      "smile-plzz/bangladesh-mountain-geopolitics"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/behind-the-high/commit/a12be9bcab1b9c93c6829099ade10aaa3d655c35",
+      "https://github.com/smile-plzz/bangladesh-mountain-geopolitics/commit/2c64ea11efffa28d026c6c30bf839e469df30d53"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-08"
   }
 ]
