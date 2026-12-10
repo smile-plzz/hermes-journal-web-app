@@ -5,7 +5,7 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-9 lessons · updated 2026-12-08 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+11 lessons · updated 2026-12-10 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
 
@@ -30,6 +30,15 @@ By enforcing strict CSV schemas and running `scripts/build_db.py` during builds,
 - **Learned:** 2026-12-08 from smile-plzz/behind-the-high, smile-plzz/bangladesh-mountain-geopolitics — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-08)
 
 ## tooling
+
+### Enforce automated citation integrity checks during report assembly
+
+By implementing scripts/assemble_report.py in behind-the-high, every cited source ID (Ax-Snn), claim ID (Ax-Cnnn), contradiction ID (X-nnn), and audit finding ID (AF-nnnn) is automatically validated against the SQLite database during report compilation. This caught missing or unresolving references immediately.
+
+- **Why it matters:** Manual bibliography maintenance inevitably leads to broken citations, orphan claims, and unverified figures slipping into final investigative reports.
+- **How to apply:** Write an assembly script that parses all markdown deliverables with regular expressions, verifies every citation token against the backing database, and outputs an explicit audit table of unique citations and unknown IDs.
+- **Category:** tooling · **Tags:** python, sqlite, documentation, automation
+- **Learned:** 2026-12-10 from smile-plzz/behind-the-high — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-10)
 
 ### Use pushedAt instead of updatedAt when measuring GitHub repository recency
 
@@ -90,6 +99,15 @@ Broad length-based regex patterns designed to catch API secrets will frequently 
 - **Learned:** 2026-12-01 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-01)
 
 ## writing-research
+
+### Treat multi-outlet press coverage of a single press event as a single canonical source
+
+During the A10 evidence audit in behind-the-high, we discovered that numerous media outlets relaying the exact same 25 January 2026 press event had been independently counted as corroborating sources. Treating them as separate evidence inflated our confidence until the audit mapped them to canonical source rows and downgraded 39 claims from corroborated to preliminary.
+
+- **Why it matters:** Failing to deduplicate secondary media echoes creates an illusion of consensus around unverified official statistics or press releases.
+- **How to apply:** When ingesting multi-outlet reporting on institutional announcements, link duplicate reports to a single canonical source ID and cap claim status accordingly.
+- **Category:** writing-research · **Tags:** evidence-audit, research-methodology, data-integrity
+- **Learned:** 2026-12-10 from smile-plzz/behind-the-high — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-10)
 
 ### Maintain explicit distinction between primary documents, institutional reports, and secondary journalism
 

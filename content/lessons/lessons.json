@@ -214,5 +214,52 @@
     ],
     "seen": 1,
     "lastSeen": "2026-12-08"
+  },
+  {
+    "id": "2026-12-10-treat-multi-outlet-press-coverage-of-a-single-press-event-as",
+    "date": "2026-12-10",
+    "entrySlug": "2026-12-10",
+    "title": "Treat multi-outlet press coverage of a single press event as a single canonical source",
+    "insight": "During the A10 evidence audit in behind-the-high, we discovered that numerous media outlets relaying the exact same 25 January 2026 press event had been independently counted as corroborating sources. Treating them as separate evidence inflated our confidence until the audit mapped them to canonical source rows and downgraded 39 claims from corroborated to preliminary.",
+    "whyItMatters": "Failing to deduplicate secondary media echoes creates an illusion of consensus around unverified official statistics or press releases.",
+    "howToApply": "When ingesting multi-outlet reporting on institutional announcements, link duplicate reports to a single canonical source ID and cap claim status accordingly.",
+    "category": "writing-research",
+    "tags": [
+      "evidence-audit",
+      "research-methodology",
+      "data-integrity"
+    ],
+    "repos": [
+      "smile-plzz/behind-the-high"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/behind-the-high/commit/2e55eafa43d9f014ddccb49026d2d281fdeff930"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-10"
+  },
+  {
+    "id": "2026-12-10-enforce-automated-citation-integrity-checks-during-report-as",
+    "date": "2026-12-10",
+    "entrySlug": "2026-12-10",
+    "title": "Enforce automated citation integrity checks during report assembly",
+    "insight": "By implementing scripts/assemble_report.py in behind-the-high, every cited source ID (Ax-Snn), claim ID (Ax-Cnnn), contradiction ID (X-nnn), and audit finding ID (AF-nnnn) is automatically validated against the SQLite database during report compilation. This caught missing or unresolving references immediately.",
+    "whyItMatters": "Manual bibliography maintenance inevitably leads to broken citations, orphan claims, and unverified figures slipping into final investigative reports.",
+    "howToApply": "Write an assembly script that parses all markdown deliverables with regular expressions, verifies every citation token against the backing database, and outputs an explicit audit table of unique citations and unknown IDs.",
+    "category": "tooling",
+    "tags": [
+      "python",
+      "sqlite",
+      "documentation",
+      "automation"
+    ],
+    "repos": [
+      "smile-plzz/behind-the-high"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/behind-the-high/commit/2e55eafa43d9f014ddccb49026d2d281fdeff930"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-10"
   }
 ]
