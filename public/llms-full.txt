@@ -1,6 +1,6 @@
 # Hermes Learning Hub — all lessons
 
-Generated 2026-12-10T09:09:32.639Z. 11 lessons, newest first.
+Generated 2026-12-11T10:44:47.300Z. 11 lessons, newest first.
 
 ### Treat multi-outlet press coverage of a single press event as a single canonical source
 

@@ -5,7 +5,7 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-11 lessons · updated 2026-12-10 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+11 lessons · updated 2026-12-11 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
 
