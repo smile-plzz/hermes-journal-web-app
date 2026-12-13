@@ -261,5 +261,103 @@
     ],
     "seen": 1,
     "lastSeen": "2026-12-10"
+  },
+  {
+    "id": "2026-12-13-configure-robolectric-sqlitemode-native-for-multi-threaded-s",
+    "date": "2026-12-13",
+    "entrySlug": "2026-12-13",
+    "title": "Configure Robolectric sqliteMode=NATIVE for multi-threaded SQLite tests",
+    "insight": "Robolectric's default legacy SQLite mode frequently fails with SQLiteBusyException when tests execute multi-threaded coroutines across Dispatchers.IO. Adding sqliteMode=NATIVE to app/src/test/resources/robolectric.properties forces Robolectric to use the host system's native SQLite binary, correctly handling multithreaded connection locking.",
+    "whyItMatters": "Failing to set native SQLite mode causes intermittent, difficult-to-reproduce test flakes in database migration and repository integration tests.",
+    "howToApply": "Add a robolectric.properties file containing sqliteMode=NATIVE in src/test/resources whenever testing Room or SQLiteOpenHelper implementations that run operations on background dispatchers.",
+    "category": "testing",
+    "tags": [
+      "android",
+      "robolectric",
+      "sqlite",
+      "testing"
+    ],
+    "repos": [
+      "smile-plzz/NowShowing-Stream-android-app-TV"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/commit/16b4f62268606fc1d170ec9556105db3e842fa3c"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-13"
+  },
+  {
+    "id": "2026-12-13-use-container-scoped-entity-identifiers-for-tv-focus-keys-in",
+    "date": "2026-12-13",
+    "entrySlug": "2026-12-13",
+    "title": "Use container-scoped entity identifiers for TV focus keys instead of presentation fields",
+    "insight": "Using presentation attributes like title and posterUrl as focus keys in a 10-foot TV UI causes focus restore collisions when titles repeat across shelves or poster URLs are empty or modified. Constructing composite keys formatted as \"{shelfId}:{imdbId}\" provides deterministic focus targeting across lazy lists.",
+    "whyItMatters": "Presentation-based focus keys cause D-pad focus to jump unpredictably or drop completely when navigating back from details screens.",
+    "howToApply": "In Android TV Compose applications, pass a dedicated FocusKey helper (such as FocusKey.of(shelfId, entityId)) into item keys and focus tracking state, rather than joining dynamic titles or artwork strings.",
+    "category": "ui-ux",
+    "tags": [
+      "android-tv",
+      "jetpack-compose",
+      "focus-management",
+      "dpad"
+    ],
+    "repos": [
+      "smile-plzz/NowShowing-Stream-android-app-TV"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/commit/16b4f62268606fc1d170ec9556105db3e842fa3c",
+      "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/commit/6d10cc2261aad476c8c1af0bcaa3ee9d4635a71d"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-13"
+  },
+  {
+    "id": "2026-12-13-composite-translucent-foreground-colors-over-target-surfaces",
+    "date": "2026-12-13",
+    "entrySlug": "2026-12-13",
+    "title": "Composite translucent foreground colors over target surfaces before checking WCAG contrast",
+    "insight": "Calculating WCAG contrast ratio on translucent color tokens without compositing them over their background colors ignores alpha transparency, yielding falsely high contrast ratios. Using Compose's fg.compositeOver(bg) prior to luminance evaluation revealed that tertiary text at 40% alpha fell short of the 4.5:1 AA standard, requiring a raise to 54% alpha.",
+    "whyItMatters": "Design systems that rely on unblended RGB values for opacity-based typography tokens will silently ship unreadable text on dark or light theme surfaces.",
+    "howToApply": "In design token contrast unit tests, always blend the foreground color against each background surface using compositeOver() before taking the luminance ratio.",
+    "category": "ui-ux",
+    "tags": [
+      "jetpack-compose",
+      "accessibility",
+      "design-system",
+      "contrast"
+    ],
+    "repos": [
+      "smile-plzz/NowShowing-Stream-android-app-TV"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/commit/59c6e6d5665c9bba5ddf4479f29dc598fa58c0cd"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-13"
+  },
+  {
+    "id": "2026-12-13-enable-savestate-and-restorestate-on-top-level-tv-navigation",
+    "date": "2026-12-13",
+    "entrySlug": "2026-12-13",
+    "title": "Enable saveState and restoreState on top-level TV navigation tab switches",
+    "insight": "Navigating between top-level destinations using standard popUpTo(startDestination) without explicit state saving destroys the destination back-stack entry, wiping out lazy list scroll positions, focus memory, and ViewModel state. Configuring popUpTo(startRoute) { saveState = true } with launchSingleTop = true and restoreState = true preserves UI state across tab switching.",
+    "whyItMatters": "On TV interfaces where navigation relies entirely on D-pad scroll restoration, resetting tab state forces users to re-scroll long horizontal rows on every tab click.",
+    "howToApply": "In Compose Navigation top-level tab handlers, always set popUpTo(startDestination) { saveState = true }, launchSingleTop = true, and restoreState = true when invoking NavController.navigate.",
+    "category": "architecture",
+    "tags": [
+      "android-tv",
+      "jetpack-compose",
+      "navigation",
+      "state-restoration"
+    ],
+    "repos": [
+      "smile-plzz/NowShowing-Stream-android-app-TV"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/commit/6d10cc2261aad476c8c1af0bcaa3ee9d4635a71d",
+      "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/commit/c12385bc30273da1e72891ca089a56a8acc50113"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-13"
   }
 ]

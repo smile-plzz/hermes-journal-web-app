@@ -5,7 +5,7 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-11 lessons · updated 2026-12-11 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+15 lessons · updated 2026-12-13 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
 
@@ -19,6 +19,15 @@ When automated generation scripts update existing entries or regenerate drafts, 
 - **Learned:** 2026-12-02 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-02)
 
 ## architecture
+
+### Enable saveState and restoreState on top-level TV navigation tab switches
+
+Navigating between top-level destinations using standard popUpTo(startDestination) without explicit state saving destroys the destination back-stack entry, wiping out lazy list scroll positions, focus memory, and ViewModel state. Configuring popUpTo(startRoute) { saveState = true } with launchSingleTop = true and restoreState = true preserves UI state across tab switching.
+
+- **Why it matters:** On TV interfaces where navigation relies entirely on D-pad scroll restoration, resetting tab state forces users to re-scroll long horizontal rows on every tab click.
+- **How to apply:** In Compose Navigation top-level tab handlers, always set popUpTo(startDestination) { saveState = true }, launchSingleTop = true, and restoreState = true when invoking NavController.navigate.
+- **Category:** architecture · **Tags:** android-tv, jetpack-compose, navigation, state-restoration
+- **Learned:** 2026-12-13 from smile-plzz/NowShowing-Stream-android-app-TV — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-13)
 
 ### Isolate agent evidence streams into structured SQLite databases with automated integrity checks
 
@@ -87,6 +96,17 @@ Scheduled sync jobs that regenerate metadata files containing generatedAt or upd
 - **Category:** ci-cd · **Tags:** github-actions, git, automation
 - **Learned:** 2026-12-01 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-01)
 
+## testing
+
+### Configure Robolectric sqliteMode=NATIVE for multi-threaded SQLite tests
+
+Robolectric's default legacy SQLite mode frequently fails with SQLiteBusyException when tests execute multi-threaded coroutines across Dispatchers.IO. Adding sqliteMode=NATIVE to app/src/test/resources/robolectric.properties forces Robolectric to use the host system's native SQLite binary, correctly handling multithreaded connection locking.
+
+- **Why it matters:** Failing to set native SQLite mode causes intermittent, difficult-to-reproduce test flakes in database migration and repository integration tests.
+- **How to apply:** Add a robolectric.properties file containing sqliteMode=NATIVE in src/test/resources whenever testing Room or SQLiteOpenHelper implementations that run operations on background dispatchers.
+- **Category:** testing · **Tags:** android, robolectric, sqlite, testing
+- **Learned:** 2026-12-13 from smile-plzz/NowShowing-Stream-android-app-TV — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-13)
+
 ## security
 
 ### Exclude URLs and kebab-case slugs from secret scanning patterns
@@ -97,6 +117,26 @@ Broad length-based regex patterns designed to catch API secrets will frequently 
 - **How to apply:** Implement a helper function in secret-scanning scripts that checks if a matching token is part of a https://github.com/ URL path or a valid kebab-case ID before flagging it.
 - **Category:** security · **Tags:** security, regex, ci-cd
 - **Learned:** 2026-12-01 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-01)
+
+## ui-ux
+
+### Use container-scoped entity identifiers for TV focus keys instead of presentation fields
+
+Using presentation attributes like title and posterUrl as focus keys in a 10-foot TV UI causes focus restore collisions when titles repeat across shelves or poster URLs are empty or modified. Constructing composite keys formatted as "{shelfId}:{imdbId}" provides deterministic focus targeting across lazy lists.
+
+- **Why it matters:** Presentation-based focus keys cause D-pad focus to jump unpredictably or drop completely when navigating back from details screens.
+- **How to apply:** In Android TV Compose applications, pass a dedicated FocusKey helper (such as FocusKey.of(shelfId, entityId)) into item keys and focus tracking state, rather than joining dynamic titles or artwork strings.
+- **Category:** ui-ux · **Tags:** android-tv, jetpack-compose, focus-management, dpad
+- **Learned:** 2026-12-13 from smile-plzz/NowShowing-Stream-android-app-TV — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-13)
+
+### Composite translucent foreground colors over target surfaces before checking WCAG contrast
+
+Calculating WCAG contrast ratio on translucent color tokens without compositing them over their background colors ignores alpha transparency, yielding falsely high contrast ratios. Using Compose's fg.compositeOver(bg) prior to luminance evaluation revealed that tertiary text at 40% alpha fell short of the 4.5:1 AA standard, requiring a raise to 54% alpha.
+
+- **Why it matters:** Design systems that rely on unblended RGB values for opacity-based typography tokens will silently ship unreadable text on dark or light theme surfaces.
+- **How to apply:** In design token contrast unit tests, always blend the foreground color against each background surface using compositeOver() before taking the luminance ratio.
+- **Category:** ui-ux · **Tags:** jetpack-compose, accessibility, design-system, contrast
+- **Learned:** 2026-12-13 from smile-plzz/NowShowing-Stream-android-app-TV — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-13)
 
 ## writing-research
 
