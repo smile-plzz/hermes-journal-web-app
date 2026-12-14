@@ -120,10 +120,20 @@ const SECRET_PATTERNS = [
 // ── Helpers ─────────────────────────────────────────────────────────────
 
 // Values that match the broad length-based patterns but are not secrets:
-// kebab-case slugs (lesson ids, file names) and paths inside github.com URLs
-// (commit SHAs, repo paths).
+// kebab-case slugs (lesson ids, file names), snake_case / SCREAMING_SNAKE
+// identifiers (research file and section names such as
+// 02_literature_review_and_theoretical_framework), and paths inside
+// github.com URLs (commit SHAs, repo paths). Real tokens are random
+// mixed-case runs, so they never split into single-case word segments.
+function isWordIdentifier(value) {
+  const segs = value.replace(/^[-_]+|[-_=]+$/g, '').split(/[-_]+/)
+  if (segs.length < 3) return false
+  return segs.every(s => /^(?:[a-z][a-z0-9]*|[A-Z][A-Z0-9]*|\d+)$/.test(s) && s.length <= 20)
+}
+
 function isBenign(value, text, index) {
   if (/^[a-z0-9]+(?:-[a-z0-9]+){3,}$/.test(value)) return true
+  if (isWordIdentifier(value)) return true
   let start = index
   while (start > 0 && !/[\s"'()<>\[\]]/.test(text[start - 1])) start--
   const token = text.slice(start, index + value.length)
