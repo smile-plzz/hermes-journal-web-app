@@ -5,9 +5,18 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-15 lessons · updated 2026-12-13 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+18 lessons · updated 2026-12-14 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
+
+### Consume KeyUp after firing D-pad long-press actions in Android TV
+
+On Android TV, click listeners trigger on KeyUp after an initial KeyDown. If a custom modifier detects a long-press on KeyDown (e.g. native repeatCount >= 1) and consumes it, but fails to consume the subsequent KeyUp event upon button release, Compose will still trigger normal clickable callbacks. Retaining state that a long-press completed and returning true for the matching KeyUp suppresses the unintended primary click.
+
+- **Why it matters:** Without consuming KeyUp, pressing and holding Select on a card to open an options menu or remove an item will also trigger item click and open the detail or player screen.
+- **How to apply:** In custom Compose key modifiers (like tvKeys), remember a boolean flag when repeatCount triggers LongSelect on KeyDown. When the next KeyUp of that select key arrives, clear the flag and return true to consume the event before clickable receives it.
+- **Category:** debugging · **Tags:** android-tv, compose, key-events, focus
+- **Learned:** 2026-12-14 from smile-plzz/NowShowing-Stream-android-app-TV — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-14)
 
 ### Preserve existing entry numbers when updating generated posts
 
@@ -19,6 +28,15 @@ When automated generation scripts update existing entries or regenerate drafts, 
 - **Learned:** 2026-12-02 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-02)
 
 ## architecture
+
+### Scope FLAG_KEEP_SCREEN_ON to playback composables with DisposableEffect
+
+Setting WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON at the Activity level prevents Android TV displays from ever sleeping or launching screensavers during idle browsing. Wrapping the flag modification inside a Composable via DisposableEffect ensures the window flag is added only while playback controls/video renderers are in the composition tree and cleared immediately when navigated away.
+
+- **Why it matters:** Global wake locks on smart TVs can lead to OLED burn-in, excessive power draw, and user frustration when ambient screensavers fail to activate on static catalog menus.
+- **How to apply:** Create a composable KeepScreenOn() that inspects the current window via LocalContext.current, applies FLAG_KEEP_SCREEN_ON in DisposableEffect, and invokes clearFlags on onDispose. Call it only from player composables.
+- **Category:** architecture · **Tags:** android-tv, compose, power-management
+- **Learned:** 2026-12-14 from smile-plzz/NowShowing-Stream-android-app-TV — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-14)
 
 ### Enable saveState and restoreState on top-level TV navigation tab switches
 
@@ -119,6 +137,15 @@ Broad length-based regex patterns designed to catch API secrets will frequently 
 - **Learned:** 2026-12-01 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-01)
 
 ## ui-ux
+
+### Redirect focus group entry to the active navigation item using focusProperties
+
+When navigating by D-pad into a LazyRow navigation bar from below, Compose's 2D focus search naturally targets the child tab closest to the horizontal coordinates of the previous focus target. By applying Modifier.focusProperties { enter = { if (hasActive) activeTab else FocusRequester.Default } } alongside Modifier.focusGroup(), focus shifts deterministically to the currently selected route instead of an arbitrary tab.
+
+- **Why it matters:** Users pressing Up from a content shelf expect to land on the current section header, not an adjacent section simply because of where the card was scrolled.
+- **How to apply:** Attach a FocusRequester to the selected tab, wrap the navigation container with Modifier.focusProperties and provide an enter lambda pointing to that FocusRequester, followed by Modifier.focusGroup().
+- **Category:** ui-ux · **Tags:** android-tv, compose, focus
+- **Learned:** 2026-12-14 from smile-plzz/NowShowing-Stream-android-app-TV — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-14)
 
 ### Use container-scoped entity identifiers for TV focus keys instead of presentation fields
 

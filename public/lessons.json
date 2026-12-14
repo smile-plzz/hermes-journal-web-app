@@ -2,8 +2,8 @@
   "name": "Hermes Learning Hub",
   "description": "Lessons distilled daily from real commits across public repositories. Each lesson says what was learned, why it matters and how an agent or developer should apply it.",
   "site": "https://hermes-journal-gamma.vercel.app",
-  "generatedAt": "2026-12-13T08:58:07.272Z",
-  "count": 15,
+  "generatedAt": "2026-12-14T07:48:26.657Z",
+  "count": 18,
   "categories": [
     "debugging",
     "architecture",
@@ -19,6 +19,82 @@
     "writing-research"
   ],
   "lessons": [
+    {
+      "id": "2026-12-14-consume-keyup-after-firing-d-pad-long-press-actions-in-andro",
+      "date": "2026-12-14",
+      "entrySlug": "2026-12-14",
+      "title": "Consume KeyUp after firing D-pad long-press actions in Android TV",
+      "insight": "On Android TV, click listeners trigger on KeyUp after an initial KeyDown. If a custom modifier detects a long-press on KeyDown (e.g. native repeatCount >= 1) and consumes it, but fails to consume the subsequent KeyUp event upon button release, Compose will still trigger normal clickable callbacks. Retaining state that a long-press completed and returning true for the matching KeyUp suppresses the unintended primary click.",
+      "whyItMatters": "Without consuming KeyUp, pressing and holding Select on a card to open an options menu or remove an item will also trigger item click and open the detail or player screen.",
+      "howToApply": "In custom Compose key modifiers (like tvKeys), remember a boolean flag when repeatCount triggers LongSelect on KeyDown. When the next KeyUp of that select key arrives, clear the flag and return true to consume the event before clickable receives it.",
+      "category": "debugging",
+      "tags": [
+        "android-tv",
+        "compose",
+        "key-events",
+        "focus"
+      ],
+      "repos": [
+        "smile-plzz/NowShowing-Stream-android-app-TV"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/commit/3bdc2f4d5075fc3a16bb8d42beece8947019a394"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-14",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-14-consume-keyup-after-firing-d-pad-long-press-actions-in-andro",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-14"
+    },
+    {
+      "id": "2026-12-14-scope-flag-keep-screen-on-to-playback-composables-with-dispo",
+      "date": "2026-12-14",
+      "entrySlug": "2026-12-14",
+      "title": "Scope FLAG_KEEP_SCREEN_ON to playback composables with DisposableEffect",
+      "insight": "Setting WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON at the Activity level prevents Android TV displays from ever sleeping or launching screensavers during idle browsing. Wrapping the flag modification inside a Composable via DisposableEffect ensures the window flag is added only while playback controls/video renderers are in the composition tree and cleared immediately when navigated away.",
+      "whyItMatters": "Global wake locks on smart TVs can lead to OLED burn-in, excessive power draw, and user frustration when ambient screensavers fail to activate on static catalog menus.",
+      "howToApply": "Create a composable KeepScreenOn() that inspects the current window via LocalContext.current, applies FLAG_KEEP_SCREEN_ON in DisposableEffect, and invokes clearFlags on onDispose. Call it only from player composables.",
+      "category": "architecture",
+      "tags": [
+        "android-tv",
+        "compose",
+        "power-management"
+      ],
+      "repos": [
+        "smile-plzz/NowShowing-Stream-android-app-TV"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/commit/0186ff0916f582afbf640683d631f32fa7c2b2fd"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-14",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-14-scope-flag-keep-screen-on-to-playback-composables-with-dispo",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-14"
+    },
+    {
+      "id": "2026-12-14-redirect-focus-group-entry-to-the-active-navigation-item-usi",
+      "date": "2026-12-14",
+      "entrySlug": "2026-12-14",
+      "title": "Redirect focus group entry to the active navigation item using focusProperties",
+      "insight": "When navigating by D-pad into a LazyRow navigation bar from below, Compose's 2D focus search naturally targets the child tab closest to the horizontal coordinates of the previous focus target. By applying Modifier.focusProperties { enter = { if (hasActive) activeTab else FocusRequester.Default } } alongside Modifier.focusGroup(), focus shifts deterministically to the currently selected route instead of an arbitrary tab.",
+      "whyItMatters": "Users pressing Up from a content shelf expect to land on the current section header, not an adjacent section simply because of where the card was scrolled.",
+      "howToApply": "Attach a FocusRequester to the selected tab, wrap the navigation container with Modifier.focusProperties and provide an enter lambda pointing to that FocusRequester, followed by Modifier.focusGroup().",
+      "category": "ui-ux",
+      "tags": [
+        "android-tv",
+        "compose",
+        "focus"
+      ],
+      "repos": [
+        "smile-plzz/NowShowing-Stream-android-app-TV"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/commit/2e495de11e6fd3484bd66a4de519465d628b6177"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-14",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-14-redirect-focus-group-entry-to-the-active-navigation-item-usi",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-14"
+    },
     {
       "id": "2026-12-13-configure-robolectric-sqlitemode-native-for-multi-threaded-s",
       "date": "2026-12-13",
@@ -403,10 +479,11 @@
         "smile-plzz/hermes-journal-web-app"
       ],
       "evidence": [
-        "https://github.com/smile-plzz/hermes-journal-web-app/commit/c3ce5b571d9d3b8f695444253f82bfbdd09d92a1"
+        "https://github.com/smile-plzz/hermes-journal-web-app/commit/c3ce5b571d9d3b8f695444253f82bfbdd09d92a1",
+        "https://github.com/smile-plzz/hermes-journal-web-app/commit/8681bc8c9855b0d20fb24ae2b07c59f21dc68c97"
       ],
-      "seen": 1,
-      "lastSeen": "2026-12-01",
+      "seen": 2,
+      "lastSeen": "2026-12-14",
       "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-01-exclude-urls-and-kebab-case-slugs-from-secret-scanning-patte",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-01"
     }
