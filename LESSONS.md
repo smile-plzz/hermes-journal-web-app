@@ -5,7 +5,7 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-18 lessons · updated 2026-12-14 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+22 lessons · updated 2026-12-15 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
 
@@ -28,6 +28,15 @@ When automated generation scripts update existing entries or regenerate drafts, 
 - **Learned:** 2026-12-02 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-02)
 
 ## architecture
+
+### Normalise multi-category questionnaire scoring against achievable maximums
+
+Raw point sums systematically bias recommendations toward categories connected to a higher volume of questions. Calculating each path's score as a percentage of the maximum points possible for the answered subset removes this bias.
+
+- **Why it matters:** Unadjusted weighted scoring misleads users by artificially suppressing niche recommendations that match specific criteria perfectly.
+- **How to apply:** Compute the maximum possible score per category for the answered questions, then divide earned points by that maximum to derive a normalised percentage score.
+- **Category:** architecture · **Tags:** algorithms, typescript, scoring, ux
+- **Learned:** 2026-12-15 from smile-plzz/techpath-finder-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-15)
 
 ### Scope FLAG_KEEP_SCREEN_ON to playback composables with DisposableEffect
 
@@ -96,6 +105,15 @@ Hardcoding model aliases like gemini-pro-latest or gemini-flash-latest often res
 
 ## ci-cd
 
+### Self-host variable web fonts to make scheduled CI builds offline-safe
+
+Relying on external remote font loaders during scheduled GitHub Actions cron jobs causes build failures when upstream CDN endpoints experience transient outages. Local woff2 files loaded via font tools eliminate external dependencies.
+
+- **Why it matters:** Automated daily publishing pipelines fail unnecessarily when external font services throw parsing errors or network timeouts.
+- **How to apply:** Configure local font loaders with woff2 variable font files and fallback stacks in global layout files rather than depending on remote dynamic font fetching.
+- **Category:** ci-cd · **Tags:** nextjs, fonts, github-actions, reliability
+- **Learned:** 2026-12-15 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-15)
+
 ### Verify public demo URLs with curl to catch auth redirects on primary domains
 
 A deployment URL listed in a repository README might be protected behind authentication middleware even if the repo itself is public. Testing links with `curl -4` during verification surfaces HTTP 307 redirects to login pages, indicating that an alternative deployment alias or public preview deployment should be linked instead.
@@ -127,6 +145,15 @@ Robolectric's default legacy SQLite mode frequently fails with SQLiteBusyExcepti
 
 ## security
 
+### Interpolate boundary points during privacy trims on sparse routes
+
+When privacy trimming removes track segments near trailheads, sparse photo datasets risk falling back to exposing original start and end coordinates. Inserting synthetic interpolated boundary points guarantees complete coordinate masking.
+
+- **Why it matters:** Failing to mask boundary points on sparse routes compromises user location privacy by leaking exact trailheads and campsites.
+- **How to apply:** Check whether remaining real points fall below a safe threshold after applying distance filters, and explicitly interpolate synthetic boundary points at the trim limits.
+- **Category:** security · **Tags:** privacy, geo, typescript, algorithms
+- **Learned:** 2026-12-15 from smile-plzz/trek-route-visualizer-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-15)
+
 ### Exclude URLs and kebab-case slugs from secret scanning patterns
 
 Broad length-based regex patterns designed to catch API secrets will frequently trigger false positives on commit SHAs inside GitHub URLs and kebab-case lesson IDs. Inspecting surrounding context via an isBenign helper prevents these false matches from breaking publishing workflows.
@@ -135,6 +162,17 @@ Broad length-based regex patterns designed to catch API secrets will frequently 
 - **How to apply:** Implement a helper function in secret-scanning scripts that checks if a matching token is part of a https://github.com/ URL path or a valid kebab-case ID before flagging it.
 - **Category:** security · **Tags:** security, regex, ci-cd
 - **Learned:** 2026-12-01 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-01)
+
+## performance
+
+### Keep validation libraries like Zod out of client-side component bundles
+
+Importing validation schemas directly into client components bundles heavy parsing code into browser payloads. Moving display metadata and helper records into lightweight, type-only modules prevents Zod from leaking into client chunks.
+
+- **Why it matters:** Unintentional library inclusion inflates client JavaScript bundle sizes, worsening initial page load performance on mobile devices.
+- **How to apply:** Extract display constants, categories, and labels into dedicated modules without Zod dependencies, and use type-only imports (`import type`) where validation schemas are needed.
+- **Category:** performance · **Tags:** nextjs, typescript, bundle-size, zod
+- **Learned:** 2026-12-15 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-15)
 
 ## ui-ux
 

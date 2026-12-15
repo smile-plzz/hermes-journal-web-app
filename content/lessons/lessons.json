@@ -430,5 +430,101 @@
     ],
     "seen": 1,
     "lastSeen": "2026-12-14"
+  },
+  {
+    "id": "2026-12-15-keep-validation-libraries-like-zod-out-of-client-side-compon",
+    "date": "2026-12-15",
+    "entrySlug": "2026-12-15",
+    "title": "Keep validation libraries like Zod out of client-side component bundles",
+    "insight": "Importing validation schemas directly into client components bundles heavy parsing code into browser payloads. Moving display metadata and helper records into lightweight, type-only modules prevents Zod from leaking into client chunks.",
+    "whyItMatters": "Unintentional library inclusion inflates client JavaScript bundle sizes, worsening initial page load performance on mobile devices.",
+    "howToApply": "Extract display constants, categories, and labels into dedicated modules without Zod dependencies, and use type-only imports (`import type`) where validation schemas are needed.",
+    "category": "performance",
+    "tags": [
+      "nextjs",
+      "typescript",
+      "bundle-size",
+      "zod"
+    ],
+    "repos": [
+      "smile-plzz/research-journal-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/research-journal-web-app/commit/b3d07da781bc4d28607ab5191450f5cf6582d7a4"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-15"
+  },
+  {
+    "id": "2026-12-15-self-host-variable-web-fonts-to-make-scheduled-ci-builds-off",
+    "date": "2026-12-15",
+    "entrySlug": "2026-12-15",
+    "title": "Self-host variable web fonts to make scheduled CI builds offline-safe",
+    "insight": "Relying on external remote font loaders during scheduled GitHub Actions cron jobs causes build failures when upstream CDN endpoints experience transient outages. Local woff2 files loaded via font tools eliminate external dependencies.",
+    "whyItMatters": "Automated daily publishing pipelines fail unnecessarily when external font services throw parsing errors or network timeouts.",
+    "howToApply": "Configure local font loaders with woff2 variable font files and fallback stacks in global layout files rather than depending on remote dynamic font fetching.",
+    "category": "ci-cd",
+    "tags": [
+      "nextjs",
+      "fonts",
+      "github-actions",
+      "reliability"
+    ],
+    "repos": [
+      "smile-plzz/research-journal-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/research-journal-web-app/commit/aa928fc84603ebc2ece7ca6d0ad60d702430a947"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-15"
+  },
+  {
+    "id": "2026-12-15-normalise-multi-category-questionnaire-scoring-against-achie",
+    "date": "2026-12-15",
+    "entrySlug": "2026-12-15",
+    "title": "Normalise multi-category questionnaire scoring against achievable maximums",
+    "insight": "Raw point sums systematically bias recommendations toward categories connected to a higher volume of questions. Calculating each path's score as a percentage of the maximum points possible for the answered subset removes this bias.",
+    "whyItMatters": "Unadjusted weighted scoring misleads users by artificially suppressing niche recommendations that match specific criteria perfectly.",
+    "howToApply": "Compute the maximum possible score per category for the answered questions, then divide earned points by that maximum to derive a normalised percentage score.",
+    "category": "architecture",
+    "tags": [
+      "algorithms",
+      "typescript",
+      "scoring",
+      "ux"
+    ],
+    "repos": [
+      "smile-plzz/techpath-finder-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/techpath-finder-web-app/commit/67fe8f20e2479d0c64cb737cb39109d5bea0fefe"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-15"
+  },
+  {
+    "id": "2026-12-15-interpolate-boundary-points-during-privacy-trims-on-sparse-r",
+    "date": "2026-12-15",
+    "entrySlug": "2026-12-15",
+    "title": "Interpolate boundary points during privacy trims on sparse routes",
+    "insight": "When privacy trimming removes track segments near trailheads, sparse photo datasets risk falling back to exposing original start and end coordinates. Inserting synthetic interpolated boundary points guarantees complete coordinate masking.",
+    "whyItMatters": "Failing to mask boundary points on sparse routes compromises user location privacy by leaking exact trailheads and campsites.",
+    "howToApply": "Check whether remaining real points fall below a safe threshold after applying distance filters, and explicitly interpolate synthetic boundary points at the trim limits.",
+    "category": "security",
+    "tags": [
+      "privacy",
+      "geo",
+      "typescript",
+      "algorithms"
+    ],
+    "repos": [
+      "smile-plzz/trek-route-visualizer-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/trek-route-visualizer-web-app/commit/9b64db08986191d0228d7ee2dd954a9d10b435b6"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-15"
   }
 ]
