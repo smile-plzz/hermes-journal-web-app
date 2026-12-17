@@ -5,7 +5,7 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-22 lessons · updated 2026-12-15 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+25 lessons · updated 2026-12-17 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
 
@@ -28,6 +28,15 @@ When automated generation scripts update existing entries or regenerate drafts, 
 - **Learned:** 2026-12-02 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-02)
 
 ## architecture
+
+### Enforce a weakest-status rule when clustering duplicate timeline events
+
+When multiple research agents independently extract timeline events across different work packages, duplicate records of the same event will carry conflicting verification statuses. Merging these clusters under the highest status falsely elevates poorly sourced records, while ignoring duplicates creates conflicting parallel timelines. In `scripts/build_master_chronology.py`, clustering matching events and assigning the cluster the weakest verification status among constituent records ensures the synthesized timeline never overstates its confidence.
+
+- **Why it matters:** Allowing an event cluster to adopt its most optimistic status can lead researchers or automated synthesis agents to present contested or unverified allegations as confirmed facts.
+- **How to apply:** In cross-package timeline aggregation scripts, group events by date proximity and entity match, flag exact date discrepancies explicitly in a conflict report, and set `cluster.verification_status = min(records, key=status_weight)`.
+- **Category:** architecture · **Tags:** python, data-pipelines, research-automation, epistemology
+- **Learned:** 2026-12-17 from smile-plzz/bangladesh-mountain-geopolitics-paper — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-17)
 
 ### Normalise multi-category questionnaire scoring against achievable maximums
 
@@ -134,6 +143,15 @@ Scheduled sync jobs that regenerate metadata files containing generatedAt or upd
 
 ## testing
 
+### Deduplicate identical source URLs across agent packages before calculating claim corroboration
+
+In multi-package evidence graphs, different agents often cite the same underlying news report or document under distinct local source IDs. An audit script evaluating claim corroboration (which requires two or more independent works) will produce false positives if it counts unique source IDs rather than unique normalised canonical URLs or publication metadata. In the Milestone 2 audit, identifying duplicate source mappings across `SRC-HR-015`, `SRC-COMM-029`, and `SRC-MMR-040` forced `CLM-HR-011` to be correctly downgraded from `corroborated` to `reported`.
+
+- **Why it matters:** Failing to deduplicate source aliases allows single-source reporting to artificially masquerade as multi-source corroboration in automated evaluations.
+- **How to apply:** In claim verification pipelines, map all source references through a canonical work-group lookup (keyed by normalised URL, DOI, or title hash) before verifying that `len(distinct_works) >= 2` for corroborated claims.
+- **Category:** testing · **Tags:** data-integrity, auditing, research-automation, python
+- **Learned:** 2026-12-17 from smile-plzz/bangladesh-mountain-geopolitics-paper — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-17)
+
 ### Configure Robolectric sqliteMode=NATIVE for multi-threaded SQLite tests
 
 Robolectric's default legacy SQLite mode frequently fails with SQLiteBusyException when tests execute multi-threaded coroutines across Dispatchers.IO. Adding sqliteMode=NATIVE to app/src/test/resources/robolectric.properties forces Robolectric to use the host system's native SQLite binary, correctly handling multithreaded connection locking.
@@ -173,6 +191,17 @@ Importing validation schemas directly into client components bundles heavy parsi
 - **How to apply:** Extract display constants, categories, and labels into dedicated modules without Zod dependencies, and use type-only imports (`import type`) where validation schemas are needed.
 - **Category:** performance · **Tags:** nextjs, typescript, bundle-size, zod
 - **Learned:** 2026-12-15 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-15)
+
+## data
+
+### Parse invariant numeric tokens when legacy fonts corrupt non-Latin PDF text
+
+Government and institutional documents in non-Latin scripts (such as legacy Bengali PDFs set in Bijoy encoding) frequently output corrupt romanised glyph codes when processed with standard Unicode PDF extractors. When full font-remapping tables are unavailable, embedded Arabic numerals and structural punctuation often remain untouched in the ASCII stream. In MoCHTA's 2021-22 annual report, extracting Arabic clause numerals from the garbled text allowed exact verification of 48, 15, and 9 clause breakdowns across all 72 provisions without needing full Unicode transcription.
+
+- **Why it matters:** Abandoning a source due to legacy font extraction corruption can result in missing primary documentary evidence needed to verify critical institutional claims.
+- **How to apply:** When a PDF extractor outputs ANSI/ASCII glyph garbage for non-Latin text, inspect the raw token stream for preserved numeric tokens, section markers, or tabular delimiters before discarding the document or attempting complex OCR.
+- **Category:** data · **Tags:** pdf-parsing, unicode, encoding, python
+- **Learned:** 2026-12-17 from smile-plzz/bangladesh-mountain-geopolitics-paper — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-17)
 
 ## ui-ux
 

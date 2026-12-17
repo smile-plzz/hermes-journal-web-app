@@ -526,5 +526,78 @@
     ],
     "seen": 1,
     "lastSeen": "2026-12-15"
+  },
+  {
+    "id": "2026-12-17-enforce-a-weakest-status-rule-when-clustering-duplicate-time",
+    "date": "2026-12-17",
+    "entrySlug": "2026-12-17",
+    "title": "Enforce a weakest-status rule when clustering duplicate timeline events",
+    "insight": "When multiple research agents independently extract timeline events across different work packages, duplicate records of the same event will carry conflicting verification statuses. Merging these clusters under the highest status falsely elevates poorly sourced records, while ignoring duplicates creates conflicting parallel timelines. In `scripts/build_master_chronology.py`, clustering matching events and assigning the cluster the weakest verification status among constituent records ensures the synthesized timeline never overstates its confidence.",
+    "whyItMatters": "Allowing an event cluster to adopt its most optimistic status can lead researchers or automated synthesis agents to present contested or unverified allegations as confirmed facts.",
+    "howToApply": "In cross-package timeline aggregation scripts, group events by date proximity and entity match, flag exact date discrepancies explicitly in a conflict report, and set `cluster.verification_status = min(records, key=status_weight)`.",
+    "category": "architecture",
+    "tags": [
+      "python",
+      "data-pipelines",
+      "research-automation",
+      "epistemology"
+    ],
+    "repos": [
+      "smile-plzz/bangladesh-mountain-geopolitics-paper"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/bangladesh-mountain-geopolitics-paper/commit/8dd695a81837e842434e6b9d84ee4e2b70196017"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-17"
+  },
+  {
+    "id": "2026-12-17-parse-invariant-numeric-tokens-when-legacy-fonts-corrupt-non",
+    "date": "2026-12-17",
+    "entrySlug": "2026-12-17",
+    "title": "Parse invariant numeric tokens when legacy fonts corrupt non-Latin PDF text",
+    "insight": "Government and institutional documents in non-Latin scripts (such as legacy Bengali PDFs set in Bijoy encoding) frequently output corrupt romanised glyph codes when processed with standard Unicode PDF extractors. When full font-remapping tables are unavailable, embedded Arabic numerals and structural punctuation often remain untouched in the ASCII stream. In MoCHTA's 2021-22 annual report, extracting Arabic clause numerals from the garbled text allowed exact verification of 48, 15, and 9 clause breakdowns across all 72 provisions without needing full Unicode transcription.",
+    "whyItMatters": "Abandoning a source due to legacy font extraction corruption can result in missing primary documentary evidence needed to verify critical institutional claims.",
+    "howToApply": "When a PDF extractor outputs ANSI/ASCII glyph garbage for non-Latin text, inspect the raw token stream for preserved numeric tokens, section markers, or tabular delimiters before discarding the document or attempting complex OCR.",
+    "category": "data",
+    "tags": [
+      "pdf-parsing",
+      "unicode",
+      "encoding",
+      "python"
+    ],
+    "repos": [
+      "smile-plzz/bangladesh-mountain-geopolitics-paper"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/bangladesh-mountain-geopolitics-paper/commit/f2da0cb139d95f7163bbe80e8a009abd49d7c09d"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-17"
+  },
+  {
+    "id": "2026-12-17-deduplicate-identical-source-urls-across-agent-packages-befo",
+    "date": "2026-12-17",
+    "entrySlug": "2026-12-17",
+    "title": "Deduplicate identical source URLs across agent packages before calculating claim corroboration",
+    "insight": "In multi-package evidence graphs, different agents often cite the same underlying news report or document under distinct local source IDs. An audit script evaluating claim corroboration (which requires two or more independent works) will produce false positives if it counts unique source IDs rather than unique normalised canonical URLs or publication metadata. In the Milestone 2 audit, identifying duplicate source mappings across `SRC-HR-015`, `SRC-COMM-029`, and `SRC-MMR-040` forced `CLM-HR-011` to be correctly downgraded from `corroborated` to `reported`.",
+    "whyItMatters": "Failing to deduplicate source aliases allows single-source reporting to artificially masquerade as multi-source corroboration in automated evaluations.",
+    "howToApply": "In claim verification pipelines, map all source references through a canonical work-group lookup (keyed by normalised URL, DOI, or title hash) before verifying that `len(distinct_works) >= 2` for corroborated claims.",
+    "category": "testing",
+    "tags": [
+      "data-integrity",
+      "auditing",
+      "research-automation",
+      "python"
+    ],
+    "repos": [
+      "smile-plzz/bangladesh-mountain-geopolitics-paper"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/bangladesh-mountain-geopolitics-paper/commit/08f404b5bbf91671c8da9ebc3354d3a768c67195",
+      "https://github.com/smile-plzz/bangladesh-mountain-geopolitics-paper/commit/f2da0cb139d95f7163bbe80e8a009abd49d7c09d"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-17"
   }
 ]
