@@ -5,9 +5,18 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-25 lessons · updated 2026-12-17 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+28 lessons · updated 2026-12-19 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
+
+### Batch derivative UI state resets in user event handlers instead of useEffect
+
+Resetting secondary UI state (such as active index or selection pointers) in a useEffect triggered by search query changes causes an extra reactive render pass and triggers linter warnings. Updating derivative state directly inside the change handler (e.g., an updateQuery wrapper) batches the updates into a single user interaction render cycle.
+
+- **Why it matters:** Prevents redundant re-renders, visual cursor jumping, and unnecessary reactive hook overhead.
+- **How to apply:** When a change in primary state (like input text) dictates a reset of related UI indices, update both state variables inside the input callback rather than synchronizing them through an effect.
+- **Category:** debugging · **Tags:** react, ui-ux, hooks
+- **Learned:** 2026-12-19 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-19)
 
 ### Consume KeyUp after firing D-pad long-press actions in Android TV
 
@@ -28,6 +37,15 @@ When automated generation scripts update existing entries or regenerate drafts, 
 - **Learned:** 2026-12-02 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-02)
 
 ## architecture
+
+### Declare Next.js route segment configs locally instead of re-exporting them
+
+Next.js 16 analyzes route segment options (such as dynamic, revalidate, and runtime) using static AST analysis on each individual route file. If a route attempts to re-export segment config (e.g. export { dynamic, GET } from '...'), the static compiler fails to register the segment configuration. The directive must be declared locally with export const dynamic = '...'.
+
+- **Why it matters:** Re-exporting route segment configurations causes routes meant to be static exports to silently fail or fall back to dynamic execution.
+- **How to apply:** In any App Router route.ts or page.tsx file, always declare segment configurations locally as top-level const exports rather than re-exporting them from other modules.
+- **Category:** architecture · **Tags:** nextjs, routing, typescript
+- **Learned:** 2026-12-19 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-19)
 
 ### Enforce a weakest-status rule when clustering duplicate timeline events
 
@@ -182,6 +200,15 @@ Broad length-based regex patterns designed to catch API secrets will frequently 
 - **Learned:** 2026-12-01 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-01)
 
 ## performance
+
+### Use useSyncExternalStore instead of setState in useEffect for client hydration guards
+
+Guarding browser-only DOM access (like detecting the client OS or window sizes) with useState(false) and useEffect(() => setMounted(true), []) triggers an extra layout render pass and violates React 19's react-hooks/set-state-in-effect lint rule. Implementing a useIsClient hook with useSyncExternalStore(subscribe, () => true, () => false) allows React to synchronously evaluate the client environment right after hydration without scheduling a second render.
+
+- **Why it matters:** Avoids hydration flickering, eliminates cascading render passes, and complies with strict React 19 lint standards.
+- **How to apply:** Wrap browser-only branches with a hook returning useSyncExternalStore(() => () => {}, () => true, () => false) rather than mounting state inside useEffect.
+- **Category:** performance · **Tags:** react, nextjs, performance, ssr
+- **Learned:** 2026-12-19 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-19)
 
 ### Keep validation libraries like Zod out of client-side component bundles
 

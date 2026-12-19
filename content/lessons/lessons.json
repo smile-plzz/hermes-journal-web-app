@@ -599,5 +599,75 @@
     ],
     "seen": 1,
     "lastSeen": "2026-12-17"
+  },
+  {
+    "id": "2026-12-19-declare-next-js-route-segment-configs-locally-instead-of-re-",
+    "date": "2026-12-19",
+    "entrySlug": "2026-12-19",
+    "title": "Declare Next.js route segment configs locally instead of re-exporting them",
+    "insight": "Next.js 16 analyzes route segment options (such as dynamic, revalidate, and runtime) using static AST analysis on each individual route file. If a route attempts to re-export segment config (e.g. export { dynamic, GET } from '...'), the static compiler fails to register the segment configuration. The directive must be declared locally with export const dynamic = '...'.",
+    "whyItMatters": "Re-exporting route segment configurations causes routes meant to be static exports to silently fail or fall back to dynamic execution.",
+    "howToApply": "In any App Router route.ts or page.tsx file, always declare segment configurations locally as top-level const exports rather than re-exporting them from other modules.",
+    "category": "architecture",
+    "tags": [
+      "nextjs",
+      "routing",
+      "typescript"
+    ],
+    "repos": [
+      "smile-plzz/research-journal-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/research-journal-web-app/commit/ebc97e45513d4233c2ce513b5b4fb2960e9e8d25"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-19"
+  },
+  {
+    "id": "2026-12-19-use-usesyncexternalstore-instead-of-setstate-in-useeffect-fo",
+    "date": "2026-12-19",
+    "entrySlug": "2026-12-19",
+    "title": "Use useSyncExternalStore instead of setState in useEffect for client hydration guards",
+    "insight": "Guarding browser-only DOM access (like detecting the client OS or window sizes) with useState(false) and useEffect(() => setMounted(true), []) triggers an extra layout render pass and violates React 19's react-hooks/set-state-in-effect lint rule. Implementing a useIsClient hook with useSyncExternalStore(subscribe, () => true, () => false) allows React to synchronously evaluate the client environment right after hydration without scheduling a second render.",
+    "whyItMatters": "Avoids hydration flickering, eliminates cascading render passes, and complies with strict React 19 lint standards.",
+    "howToApply": "Wrap browser-only branches with a hook returning useSyncExternalStore(() => () => {}, () => true, () => false) rather than mounting state inside useEffect.",
+    "category": "performance",
+    "tags": [
+      "react",
+      "nextjs",
+      "performance",
+      "ssr"
+    ],
+    "repos": [
+      "smile-plzz/research-journal-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/research-journal-web-app/commit/ebc97e45513d4233c2ce513b5b4fb2960e9e8d25"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-19"
+  },
+  {
+    "id": "2026-12-19-batch-derivative-ui-state-resets-in-user-event-handlers-inst",
+    "date": "2026-12-19",
+    "entrySlug": "2026-12-19",
+    "title": "Batch derivative UI state resets in user event handlers instead of useEffect",
+    "insight": "Resetting secondary UI state (such as active index or selection pointers) in a useEffect triggered by search query changes causes an extra reactive render pass and triggers linter warnings. Updating derivative state directly inside the change handler (e.g., an updateQuery wrapper) batches the updates into a single user interaction render cycle.",
+    "whyItMatters": "Prevents redundant re-renders, visual cursor jumping, and unnecessary reactive hook overhead.",
+    "howToApply": "When a change in primary state (like input text) dictates a reset of related UI indices, update both state variables inside the input callback rather than synchronizing them through an effect.",
+    "category": "debugging",
+    "tags": [
+      "react",
+      "ui-ux",
+      "hooks"
+    ],
+    "repos": [
+      "smile-plzz/research-journal-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/research-journal-web-app/commit/ebc97e45513d4233c2ce513b5b4fb2960e9e8d25"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-19"
   }
 ]
