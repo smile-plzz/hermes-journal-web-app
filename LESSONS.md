@@ -5,7 +5,7 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-28 lessons · updated 2026-12-19 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+31 lessons · updated 2026-12-22 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
 
@@ -37,6 +37,15 @@ When automated generation scripts update existing entries or regenerate drafts, 
 - **Learned:** 2026-12-02 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-02)
 
 ## architecture
+
+### Decouple immutable source point metadata from mutable user waypoint edits
+
+Storing user-edited display names or categories directly on raw trackpoint objects corrupts original EXIF filenames and breaks point matching during recalculations. Maintaining an independent metadata map keyed by point ID preserves original filenames, descriptions, and timestamps intact for round-trip GPX/EXIF exports.
+
+- **Why it matters:** Modifying raw point models prevents re-exporting original file metadata and causes silent identifier mismatch bugs during route recalculations.
+- **How to apply:** In spatial and track processors, treat parsed points (RawPoint/TrekPoint) as read-only. Store user customisations (labels, categories, priority) in a separate WaypointMetaMap dictionary keyed by point ID, and merge them on demand via pure selector functions (e.g. buildWaypointViews).
+- **Category:** architecture · **Tags:** data-integrity, gpx, typescript, state-management
+- **Learned:** 2026-12-22 from smile-plzz/trek-route-visualizer-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-22)
 
 ### Declare Next.js route segment configs locally instead of re-exporting them
 
@@ -132,6 +141,15 @@ Hardcoding model aliases like gemini-pro-latest or gemini-flash-latest often res
 
 ## ci-cd
 
+### Print descending chunk breakdowns when CI bundle budgets fail across framework upgrades
+
+Major framework upgrades like Next.js 16 and React 19 increase baseline runtime script sizes by 30+ KB gzip per page, instantly breaking static bundle limits. Outputting individual chunk sizes when bundle checks fail allows developers to differentiate framework vendor bloat from accidental application regressions.
+
+- **Why it matters:** Without chunk-level visibility on failure, teams waste hours trying to optimise application code against an unachievable framework baseline.
+- **How to apply:** In bundle budget verification scripts, catch oversized routes, extract their associated script tags from the prerendered HTML, gzip-measure each file individually, and log the sorted chunk list before exiting with non-zero status.
+- **Category:** ci-cd · **Tags:** ci-cd, nextjs, bundle-size, turbopack
+- **Learned:** 2026-12-22 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-22)
+
 ### Self-host variable web fonts to make scheduled CI builds offline-safe
 
 Relying on external remote font loaders during scheduled GitHub Actions cron jobs causes build failures when upstream CDN endpoints experience transient outages. Local woff2 files loaded via font tools eliminate external dependencies.
@@ -200,6 +218,15 @@ Broad length-based regex patterns designed to catch API secrets will frequently 
 - **Learned:** 2026-12-01 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-01)
 
 ## performance
+
+### Use frame-locked stepping and paused MediaRecorders for deterministic WebGL video export
+
+Pacing canvas recording against wall-clock time causes video duration inflation whenever 3D tile loading or canvas rendering stutters. Stepping the simulation state by exactly 1/fps increments while keeping MediaRecorder paused—resuming it only during requestFrame() when tiles are loaded—guarantees exact video output length regardless of machine speed.
+
+- **Why it matters:** Exported animations stretch unpredictably (often 20–40% longer than configured) if frame rendering times exceed the nominal frame budget.
+- **How to apply:** In canvas recording services, implement an explicit frame loop where mediaSec = frameIndex / fps. Call canvas.captureStream(0), invoke requestFrame() on the video track, and temporarily pause the MediaRecorder between render passes until all required assets or WebGL tiles are confirmed loaded.
+- **Category:** performance · **Tags:** webgl, video-export, mediarecorder, canvas
+- **Learned:** 2026-12-22 from smile-plzz/trek-route-visualizer-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-22)
 
 ### Use useSyncExternalStore instead of setState in useEffect for client hydration guards
 

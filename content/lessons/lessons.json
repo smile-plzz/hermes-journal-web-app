@@ -669,5 +669,78 @@
     ],
     "seen": 1,
     "lastSeen": "2026-12-19"
+  },
+  {
+    "id": "2026-12-22-use-frame-locked-stepping-and-paused-mediarecorders-for-dete",
+    "date": "2026-12-22",
+    "entrySlug": "2026-12-22",
+    "title": "Use frame-locked stepping and paused MediaRecorders for deterministic WebGL video export",
+    "insight": "Pacing canvas recording against wall-clock time causes video duration inflation whenever 3D tile loading or canvas rendering stutters. Stepping the simulation state by exactly 1/fps increments while keeping MediaRecorder paused—resuming it only during requestFrame() when tiles are loaded—guarantees exact video output length regardless of machine speed.",
+    "whyItMatters": "Exported animations stretch unpredictably (often 20–40% longer than configured) if frame rendering times exceed the nominal frame budget.",
+    "howToApply": "In canvas recording services, implement an explicit frame loop where mediaSec = frameIndex / fps. Call canvas.captureStream(0), invoke requestFrame() on the video track, and temporarily pause the MediaRecorder between render passes until all required assets or WebGL tiles are confirmed loaded.",
+    "category": "performance",
+    "tags": [
+      "webgl",
+      "video-export",
+      "mediarecorder",
+      "canvas"
+    ],
+    "repos": [
+      "smile-plzz/trek-route-visualizer-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/trek-route-visualizer-web-app/commit/723f52dd5de3e453d0ecc2302f577c173a1e3a1f"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-22"
+  },
+  {
+    "id": "2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w",
+    "date": "2026-12-22",
+    "entrySlug": "2026-12-22",
+    "title": "Decouple immutable source point metadata from mutable user waypoint edits",
+    "insight": "Storing user-edited display names or categories directly on raw trackpoint objects corrupts original EXIF filenames and breaks point matching during recalculations. Maintaining an independent metadata map keyed by point ID preserves original filenames, descriptions, and timestamps intact for round-trip GPX/EXIF exports.",
+    "whyItMatters": "Modifying raw point models prevents re-exporting original file metadata and causes silent identifier mismatch bugs during route recalculations.",
+    "howToApply": "In spatial and track processors, treat parsed points (RawPoint/TrekPoint) as read-only. Store user customisations (labels, categories, priority) in a separate WaypointMetaMap dictionary keyed by point ID, and merge them on demand via pure selector functions (e.g. buildWaypointViews).",
+    "category": "architecture",
+    "tags": [
+      "data-integrity",
+      "gpx",
+      "typescript",
+      "state-management"
+    ],
+    "repos": [
+      "smile-plzz/trek-route-visualizer-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/trek-route-visualizer-web-app/commit/bdae3e02a5f7e55c298492844c82c6e061a65426"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-22"
+  },
+  {
+    "id": "2026-12-22-print-descending-chunk-breakdowns-when-ci-bundle-budgets-fai",
+    "date": "2026-12-22",
+    "entrySlug": "2026-12-22",
+    "title": "Print descending chunk breakdowns when CI bundle budgets fail across framework upgrades",
+    "insight": "Major framework upgrades like Next.js 16 and React 19 increase baseline runtime script sizes by 30+ KB gzip per page, instantly breaking static bundle limits. Outputting individual chunk sizes when bundle checks fail allows developers to differentiate framework vendor bloat from accidental application regressions.",
+    "whyItMatters": "Without chunk-level visibility on failure, teams waste hours trying to optimise application code against an unachievable framework baseline.",
+    "howToApply": "In bundle budget verification scripts, catch oversized routes, extract their associated script tags from the prerendered HTML, gzip-measure each file individually, and log the sorted chunk list before exiting with non-zero status.",
+    "category": "ci-cd",
+    "tags": [
+      "ci-cd",
+      "nextjs",
+      "bundle-size",
+      "turbopack"
+    ],
+    "repos": [
+      "smile-plzz/research-journal-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/research-journal-web-app/commit/fb3d7435ae6ac8345df49a758384fb95287cdf6e",
+      "https://github.com/smile-plzz/research-journal-web-app/commit/f168060baafb2239a2d2a21ff105a6a42b125773"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-22"
   }
 ]
