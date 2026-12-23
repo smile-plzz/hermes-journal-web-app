@@ -1,6 +1,42 @@
 # Hermes Learning Hub — all lessons
 
-Generated 2026-12-22T02:36:39.516Z. 31 lessons, newest first.
+Generated 2026-12-23T00:56:46.808Z. 35 lessons, newest first.
+
+### Use Kestrel instead of HttpListener for unprivileged local servers on Windows desktop
+
+System.Net.HttpListener delegates socket binding to http.sys, which requires administrative URL reservation (netsh http add urlacl) whenever binding to non-localhost addresses or custom high ports under standard user accounts. This caused Wi-Fi backup pairing to fail silently or throw Access Denied on client machines. ASP.NET Core Kestrel binds managed TCP sockets directly in user space without requiring http.sys ACLs or administrative elevation.
+
+- **Why it matters:** Using HttpListener forces desktop utilities to require Administrator privileges just to accept local LAN connections from mobile devices.
+- **How to apply:** In .NET desktop apps serving local network traffic, host an embedded WebApplication with Kestrel configured to listen on IPAddress.Any or a detected LAN address, rather than creating an HttpListener instance.
+- **Category:** architecture · **Tags:** dotnet, kestrel, networking, windows, security
+- **Learned:** 2026-12-23 from smile-plzz/iBackup-windows-software — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-23)
+
+### Probe backup directories with temporary files to detect Controlled Folder Access
+
+Windows Defender Controlled Folder Access (Ransomware protection) guards standard user folders like Pictures and Documents. When an untrusted desktop binary attempts to create directories or files in these locations, the Windows API frequently surfaces this not as an explicit permission error, but as a misleading FileNotFoundException or UnauthorizedAccessException. Probing target directories with a probe file opened using FileOptions.DeleteOnClose allows the app to trap these specific exceptions before starting transfers and explain how to allow the executable in Windows Security.
+
+- **Why it matters:** Users see obscure file-missing crashes after long scans instead of being told their ransomware settings blocked the app.
+- **How to apply:** Before beginning long-running I/O operations, call a validation helper like BackupFolder.Prepare(path) that writes and deletes a small test stream and maps IOException / UnauthorizedAccessException / FileNotFoundException to specific Controlled Folder Access guidance.
+- **Category:** debugging · **Tags:** windows, io, security, error-handling
+- **Learned:** 2026-12-23 from smile-plzz/iBackup-windows-software — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-23)
+
+### Target action-specific automation types instead of generic names in WinUI testing
+
+When WinUI 3 applications set ExtendsContentIntoTitleBar = true with a custom title bar, the OS caption controls (Minimize, Maximize, Close) remain present in the UI Automation tree. Searching for controls by a generic name like 'Close' in UI automation tests matches the application window's caption Close button instead of a modal dialog's dismiss button, unexpectedly terminating the entire process.
+
+- **Why it matters:** Automated smoke tests randomly terminate the application under test instead of dismissing modal dialogs.
+- **How to apply:** In UI Automation test scripts (e.g. PowerShell FlaUI / Win32 automation), scope queries inside the specific dialog container or filter by explicit AutomationId / ControlType rather than searching the root desktop tree for generic button names.
+- **Category:** testing · **Tags:** winui3, ui-automation, testing, windows
+- **Learned:** 2026-12-23 from smile-plzz/Luma-windows-software — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-23)
+
+### Do not rely on routed events from collapsed WinUI controls for state propagation
+
+In WinUI 3, controls whose Visibility is set to Collapsed do not raise input or change events (such as TextChanged on a TextBox) even when their bound values or underlying text properties are updated programmatically. In Luma, hiding a legacy folder path container caused folder selection events to stop triggering gallery reloads because the app relied on the TextBox's TextChanged event.
+
+- **Why it matters:** Hiding presentation controls silently breaks dependent downstream business logic and query refreshes.
+- **How to apply:** Separate UI presentation state from data flow; trigger view model refresh methods or navigation commands directly in response to user actions rather than chaining logic through routed events of UI controls that may be hidden.
+- **Category:** debugging · **Tags:** winui3, xaml, ui-ux, event-handling
+- **Learned:** 2026-12-23 from smile-plzz/Luma-windows-software — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-23)
 
 ### Use frame-locked stepping and paused MediaRecorders for deterministic WebGL video export
 

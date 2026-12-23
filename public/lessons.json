@@ -2,8 +2,8 @@
   "name": "Hermes Learning Hub",
   "description": "Lessons distilled daily from real commits across public repositories. Each lesson says what was learned, why it matters and how an agent or developer should apply it.",
   "site": "https://hermes-journal-gamma.vercel.app",
-  "generatedAt": "2026-12-22T02:36:39.516Z",
-  "count": 31,
+  "generatedAt": "2026-12-23T00:56:46.808Z",
+  "count": 35,
   "categories": [
     "debugging",
     "architecture",
@@ -19,6 +19,111 @@
     "writing-research"
   ],
   "lessons": [
+    {
+      "id": "2026-12-23-use-kestrel-instead-of-httplistener-for-unprivileged-local-s",
+      "date": "2026-12-23",
+      "entrySlug": "2026-12-23",
+      "title": "Use Kestrel instead of HttpListener for unprivileged local servers on Windows desktop",
+      "insight": "System.Net.HttpListener delegates socket binding to http.sys, which requires administrative URL reservation (netsh http add urlacl) whenever binding to non-localhost addresses or custom high ports under standard user accounts. This caused Wi-Fi backup pairing to fail silently or throw Access Denied on client machines. ASP.NET Core Kestrel binds managed TCP sockets directly in user space without requiring http.sys ACLs or administrative elevation.",
+      "whyItMatters": "Using HttpListener forces desktop utilities to require Administrator privileges just to accept local LAN connections from mobile devices.",
+      "howToApply": "In .NET desktop apps serving local network traffic, host an embedded WebApplication with Kestrel configured to listen on IPAddress.Any or a detected LAN address, rather than creating an HttpListener instance.",
+      "category": "architecture",
+      "tags": [
+        "dotnet",
+        "kestrel",
+        "networking",
+        "windows",
+        "security"
+      ],
+      "repos": [
+        "smile-plzz/iBackup-windows-software"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/iBackup-windows-software/commit/d005d24d83334713f9999063223225c3761899ee"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-23",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-23-use-kestrel-instead-of-httplistener-for-unprivileged-local-s",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-23"
+    },
+    {
+      "id": "2026-12-23-probe-backup-directories-with-temporary-files-to-detect-cont",
+      "date": "2026-12-23",
+      "entrySlug": "2026-12-23",
+      "title": "Probe backup directories with temporary files to detect Controlled Folder Access",
+      "insight": "Windows Defender Controlled Folder Access (Ransomware protection) guards standard user folders like Pictures and Documents. When an untrusted desktop binary attempts to create directories or files in these locations, the Windows API frequently surfaces this not as an explicit permission error, but as a misleading FileNotFoundException or UnauthorizedAccessException. Probing target directories with a probe file opened using FileOptions.DeleteOnClose allows the app to trap these specific exceptions before starting transfers and explain how to allow the executable in Windows Security.",
+      "whyItMatters": "Users see obscure file-missing crashes after long scans instead of being told their ransomware settings blocked the app.",
+      "howToApply": "Before beginning long-running I/O operations, call a validation helper like BackupFolder.Prepare(path) that writes and deletes a small test stream and maps IOException / UnauthorizedAccessException / FileNotFoundException to specific Controlled Folder Access guidance.",
+      "category": "debugging",
+      "tags": [
+        "windows",
+        "io",
+        "security",
+        "error-handling"
+      ],
+      "repos": [
+        "smile-plzz/iBackup-windows-software"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/iBackup-windows-software/commit/91897e5f8131cd0d4fce3ef7b9811db99b9b089f"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-23",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-23-probe-backup-directories-with-temporary-files-to-detect-cont",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-23"
+    },
+    {
+      "id": "2026-12-23-target-action-specific-automation-types-instead-of-generic-n",
+      "date": "2026-12-23",
+      "entrySlug": "2026-12-23",
+      "title": "Target action-specific automation types instead of generic names in WinUI testing",
+      "insight": "When WinUI 3 applications set ExtendsContentIntoTitleBar = true with a custom title bar, the OS caption controls (Minimize, Maximize, Close) remain present in the UI Automation tree. Searching for controls by a generic name like 'Close' in UI automation tests matches the application window's caption Close button instead of a modal dialog's dismiss button, unexpectedly terminating the entire process.",
+      "whyItMatters": "Automated smoke tests randomly terminate the application under test instead of dismissing modal dialogs.",
+      "howToApply": "In UI Automation test scripts (e.g. PowerShell FlaUI / Win32 automation), scope queries inside the specific dialog container or filter by explicit AutomationId / ControlType rather than searching the root desktop tree for generic button names.",
+      "category": "testing",
+      "tags": [
+        "winui3",
+        "ui-automation",
+        "testing",
+        "windows"
+      ],
+      "repos": [
+        "smile-plzz/Luma-windows-software"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/Luma-windows-software/commit/8b0a8f04c17f54fdcca9aea8fbbf84a1ae5b85e1"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-23",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-23-target-action-specific-automation-types-instead-of-generic-n",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-23"
+    },
+    {
+      "id": "2026-12-23-do-not-rely-on-routed-events-from-collapsed-winui-controls-f",
+      "date": "2026-12-23",
+      "entrySlug": "2026-12-23",
+      "title": "Do not rely on routed events from collapsed WinUI controls for state propagation",
+      "insight": "In WinUI 3, controls whose Visibility is set to Collapsed do not raise input or change events (such as TextChanged on a TextBox) even when their bound values or underlying text properties are updated programmatically. In Luma, hiding a legacy folder path container caused folder selection events to stop triggering gallery reloads because the app relied on the TextBox's TextChanged event.",
+      "whyItMatters": "Hiding presentation controls silently breaks dependent downstream business logic and query refreshes.",
+      "howToApply": "Separate UI presentation state from data flow; trigger view model refresh methods or navigation commands directly in response to user actions rather than chaining logic through routed events of UI controls that may be hidden.",
+      "category": "debugging",
+      "tags": [
+        "winui3",
+        "xaml",
+        "ui-ux",
+        "event-handling"
+      ],
+      "repos": [
+        "smile-plzz/Luma-windows-software"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/Luma-windows-software/commit/f1a81112c669462dd3913fbd612be52f0a7faac6"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-23",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-23-do-not-rely-on-routed-events-from-collapsed-winui-controls-f",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-23"
+    },
     {
       "id": "2026-12-22-use-frame-locked-stepping-and-paused-mediarecorders-for-dete",
       "date": "2026-12-22",
