@@ -5,7 +5,7 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-35 lessons · updated 2026-12-23 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+37 lessons · updated 2026-12-24 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
 
@@ -137,7 +137,7 @@ By implementing scripts/assemble_report.py in behind-the-high, every cited sourc
 - **Why it matters:** Manual bibliography maintenance inevitably leads to broken citations, orphan claims, and unverified figures slipping into final investigative reports.
 - **How to apply:** Write an assembly script that parses all markdown deliverables with regular expressions, verifies every citation token against the backing database, and outputs an explicit audit table of unique citations and unknown IDs.
 - **Category:** tooling · **Tags:** python, sqlite, documentation, automation
-- **Learned:** 2026-12-10 from smile-plzz/behind-the-high — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-10)
+- **Learned:** 2026-12-10 from smile-plzz/behind-the-high, smile-plzz/bangla-archive-map-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-10)
 
 ### Use pushedAt instead of updatedAt when measuring GitHub repository recency
 
@@ -284,6 +284,15 @@ Importing validation schemas directly into client components bundles heavy parsi
 
 ## data
 
+### Normalize shorthand reference ranges before parsing tokenized citations
+
+Author-facing data sources frequently use human-friendly citation shorthand such as 'SRC-001, -004' or 'SRC-011 to -015'. Attempting to tokenize references without expanding these formats causes sub-references to be missed or parsed as unlinked text, triggering orphan citation errors.
+
+- **Why it matters:** Manual shorthand in data rows silently drops source references or crashes strict build validators.
+- **How to apply:** Apply regex normalization passes that expand numeric ranges and prefixed sequences into explicit, comma-delimited ID lists prior to token splitting and lookup.
+- **Category:** data · **Tags:** python, regex, parsing, citations
+- **Learned:** 2026-12-24 from smile-plzz/bangla-archive-map-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-24)
+
 ### Parse invariant numeric tokens when legacy fonts corrupt non-Latin PDF text
 
 Government and institutional documents in non-Latin scripts (such as legacy Bengali PDFs set in Bijoy encoding) frequently output corrupt romanised glyph codes when processed with standard Unicode PDF extractors. When full font-remapping tables are unavailable, embedded Arabic numerals and structural punctuation often remain untouched in the ASCII stream. In MoCHTA's 2021-22 annual report, extracting Arabic clause numerals from the garbled text allowed exact verification of 48, 15, and 9 clause breakdowns across all 72 provisions without needing full Unicode transcription.
@@ -294,6 +303,15 @@ Government and institutional documents in non-Latin scripts (such as legacy Beng
 - **Learned:** 2026-12-17 from smile-plzz/bangladesh-mountain-geopolitics-paper — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-17)
 
 ## ui-ux
+
+### Enforce coordinate uniqueness across gazetteer entities to prevent occluded map markers
+
+In web map engines without runtime spiderfying or physics-based decluttering, assigning identical lat/lng coordinates to distinct place markers causes DOM elements to stack directly atop one another, making the underlying entity impossible to hover, click, or inspect. Adding a build-time test that checks for duplicate lat/lng strings across place records forces shared locations to map to a single place container holding multiple events.
+
+- **Why it matters:** Occluded markers silently hide historical events and break click-driven drawer navigation.
+- **How to apply:** In test suites for map data, assert that `new Set(places.map(p => `${p.lat},${p.lng}`)).size === places.length`, and model multi-event sites under a single shared place ID.
+- **Category:** ui-ux · **Tags:** cartography, testing, leaflet, ui-ux
+- **Learned:** 2026-12-24 from smile-plzz/bangla-archive-map-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-24)
 
 ### Redirect focus group entry to the active navigation item using focusProperties
 

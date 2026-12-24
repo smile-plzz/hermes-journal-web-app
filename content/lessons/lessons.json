@@ -255,13 +255,15 @@
       "automation"
     ],
     "repos": [
-      "smile-plzz/behind-the-high"
+      "smile-plzz/behind-the-high",
+      "smile-plzz/bangla-archive-map-web-app"
     ],
     "evidence": [
-      "https://github.com/smile-plzz/behind-the-high/commit/2e55eafa43d9f014ddccb49026d2d281fdeff930"
+      "https://github.com/smile-plzz/behind-the-high/commit/2e55eafa43d9f014ddccb49026d2d281fdeff930",
+      "https://github.com/smile-plzz/bangla-archive-map-web-app/commit/ca76c31f8ffdea94ecb151e94c4c5c7d1f2dba49"
     ],
-    "seen": 1,
-    "lastSeen": "2026-12-10"
+    "seen": 2,
+    "lastSeen": "2026-12-24"
   },
   {
     "id": "2026-12-13-configure-robolectric-sqlitemode-native-for-multi-threaded-s",
@@ -839,5 +841,53 @@
     ],
     "seen": 1,
     "lastSeen": "2026-12-23"
+  },
+  {
+    "id": "2026-12-24-enforce-coordinate-uniqueness-across-gazetteer-entities-to-p",
+    "date": "2026-12-24",
+    "entrySlug": "2026-12-24",
+    "title": "Enforce coordinate uniqueness across gazetteer entities to prevent occluded map markers",
+    "insight": "In web map engines without runtime spiderfying or physics-based decluttering, assigning identical lat/lng coordinates to distinct place markers causes DOM elements to stack directly atop one another, making the underlying entity impossible to hover, click, or inspect. Adding a build-time test that checks for duplicate lat/lng strings across place records forces shared locations to map to a single place container holding multiple events.",
+    "whyItMatters": "Occluded markers silently hide historical events and break click-driven drawer navigation.",
+    "howToApply": "In test suites for map data, assert that `new Set(places.map(p => `${p.lat},${p.lng}`)).size === places.length`, and model multi-event sites under a single shared place ID.",
+    "category": "ui-ux",
+    "tags": [
+      "cartography",
+      "testing",
+      "leaflet",
+      "ui-ux"
+    ],
+    "repos": [
+      "smile-plzz/bangla-archive-map-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/bangla-archive-map-web-app/commit/ca76c31f8ffdea94ecb151e94c4c5c7d1f2dba49"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-24"
+  },
+  {
+    "id": "2026-12-24-normalize-shorthand-reference-ranges-before-parsing-tokenize",
+    "date": "2026-12-24",
+    "entrySlug": "2026-12-24",
+    "title": "Normalize shorthand reference ranges before parsing tokenized citations",
+    "insight": "Author-facing data sources frequently use human-friendly citation shorthand such as 'SRC-001, -004' or 'SRC-011 to -015'. Attempting to tokenize references without expanding these formats causes sub-references to be missed or parsed as unlinked text, triggering orphan citation errors.",
+    "whyItMatters": "Manual shorthand in data rows silently drops source references or crashes strict build validators.",
+    "howToApply": "Apply regex normalization passes that expand numeric ranges and prefixed sequences into explicit, comma-delimited ID lists prior to token splitting and lookup.",
+    "category": "data",
+    "tags": [
+      "python",
+      "regex",
+      "parsing",
+      "citations"
+    ],
+    "repos": [
+      "smile-plzz/bangla-archive-map-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/bangla-archive-map-web-app/commit/ca76c31f8ffdea94ecb151e94c4c5c7d1f2dba49"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-24"
   }
 ]
