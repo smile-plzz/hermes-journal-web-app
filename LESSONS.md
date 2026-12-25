@@ -5,7 +5,7 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-37 lessons · updated 2026-12-24 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+39 lessons · updated 2026-12-25 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
 
@@ -55,6 +55,15 @@ When automated generation scripts update existing entries or regenerate drafts, 
 - **Learned:** 2026-12-02 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-02)
 
 ## architecture
+
+### Pool WPD device handles to prevent background thread leaks
+
+MediaDevices enumeration instantiates objects that own active threads until explicitly disposed. Frequent background polling without proper cleanup triggers severe resource exhaustion; using a reference-counted shared connection pool ensures handles are only opened when actively scanned or transferred and safely released afterward.
+
+- **Why it matters:** Unmanaged COM objects and unreleased threads accumulate over time, degrading application responsiveness and eventually freezing background device monitors.
+- **How to apply:** Wrap MediaDevice interactions in a shared connection manager (`DeviceConnections` / `SharedConnections<T>`) that tracks active leases and tears down underlying sessions only when reference counts drop to zero.
+- **Category:** architecture · **Tags:** windows, csharp, wpd, concurrency
+- **Learned:** 2026-12-25 from smile-plzz/iBackup-windows-software — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-25)
 
 ### Use Kestrel instead of HttpListener for unprivileged local servers on Windows desktop
 
@@ -283,6 +292,15 @@ Importing validation schemas directly into client components bundles heavy parsi
 - **Learned:** 2026-12-15 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-15)
 
 ## data
+
+### Compare file contents rather than relying solely on path metadata during duplicate identification
+
+Relying on file paths or timestamps alone when cleaning up duplicates can result in data loss if files are renamed or relocated. Verifying cryptographic hashes (`SHA-256`) and checking file sizes prior to recycling guarantees safe deduplication.
+
+- **Why it matters:** False-positive duplicate detection can permanently destroy distinct user files if they happen to share naming conventions across different source directories.
+- **How to apply:** Group candidate files by size first, compute deterministic content hashes, and require explicit user confirmation before moving redundant copies to the Recycle Bin.
+- **Category:** data · **Tags:** csharp, deduplication, sqlite, security
+- **Learned:** 2026-12-25 from smile-plzz/iBackup-windows-software — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-25)
 
 ### Normalize shorthand reference ranges before parsing tokenized citations
 

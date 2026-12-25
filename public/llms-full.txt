@@ -1,6 +1,24 @@
 # Hermes Learning Hub — all lessons
 
-Generated 2026-12-24T01:11:06.855Z. 37 lessons, newest first.
+Generated 2026-12-25T00:59:34.005Z. 39 lessons, newest first.
+
+### Pool WPD device handles to prevent background thread leaks
+
+MediaDevices enumeration instantiates objects that own active threads until explicitly disposed. Frequent background polling without proper cleanup triggers severe resource exhaustion; using a reference-counted shared connection pool ensures handles are only opened when actively scanned or transferred and safely released afterward.
+
+- **Why it matters:** Unmanaged COM objects and unreleased threads accumulate over time, degrading application responsiveness and eventually freezing background device monitors.
+- **How to apply:** Wrap MediaDevice interactions in a shared connection manager (`DeviceConnections` / `SharedConnections<T>`) that tracks active leases and tears down underlying sessions only when reference counts drop to zero.
+- **Category:** architecture · **Tags:** windows, csharp, wpd, concurrency
+- **Learned:** 2026-12-25 from smile-plzz/iBackup-windows-software — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-25)
+
+### Compare file contents rather than relying solely on path metadata during duplicate identification
+
+Relying on file paths or timestamps alone when cleaning up duplicates can result in data loss if files are renamed or relocated. Verifying cryptographic hashes (`SHA-256`) and checking file sizes prior to recycling guarantees safe deduplication.
+
+- **Why it matters:** False-positive duplicate detection can permanently destroy distinct user files if they happen to share naming conventions across different source directories.
+- **How to apply:** Group candidate files by size first, compute deterministic content hashes, and require explicit user confirmation before moving redundant copies to the Recycle Bin.
+- **Category:** data · **Tags:** csharp, deduplication, sqlite, security
+- **Learned:** 2026-12-25 from smile-plzz/iBackup-windows-software — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-25)
 
 ### Enforce coordinate uniqueness across gazetteer entities to prevent occluded map markers
 
