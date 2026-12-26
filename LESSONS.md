@@ -5,7 +5,7 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-39 lessons · updated 2026-12-25 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+41 lessons · updated 2026-12-26 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
 
@@ -55,6 +55,15 @@ When automated generation scripts update existing entries or regenerate drafts, 
 - **Learned:** 2026-12-02 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-02)
 
 ## architecture
+
+### Preserve legacy state tables during architectural model migrations
+
+When shifting an application's domain model from transactional bookings to listing discovery, do not drop or overwrite pre-existing tables containing user data. Instead, rename legacy tables to a `legacy_*` prefix and generate an automated point-in-time SQLite backup file via `VACUUM INTO` prior to executing structural schema migrations.
+
+- **Why it matters:** Failing to preserve legacy tables risks permanent data loss of customer history and bookings when modifying schemas in production environments.
+- **How to apply:** Check for legacy table patterns on startup, run a SQLite `VACUUM INTO` snapshot, alter existing table names to `legacy_*`, and create your new normalized tables cleanly.
+- **Category:** architecture · **Tags:** sqlite, database, migration
+- **Learned:** 2026-12-26 from smile-plzz/HaorBoard-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-26)
 
 ### Pool WPD device handles to prevent background thread leaks
 
@@ -243,6 +252,15 @@ Robolectric's default legacy SQLite mode frequently fails with SQLiteBusyExcepti
 - **Learned:** 2026-12-13 from smile-plzz/NowShowing-Stream-android-app-TV — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-13)
 
 ## security
+
+### Sanitize and re-encode user-uploaded images client-side to strip metadata
+
+To protect operator privacy, never upload raw camera binaries directly. Re-decode images in the browser using canvas or `createImageBitmap`, scale them down to max-side constraints, and export fresh JPEGs without EXIF metadata before hitting server endpoints.
+
+- **Why it matters:** Raw photo uploads accidentally leak private GPS coordinates, timestamps, and device identifiers from operators.
+- **How to apply:** Pass file inputs through a browser decoding pipeline, paint them onto a blank canvas, enforce maximum byte sizes and dimension bounds, and upload the resulting clean Blob.
+- **Category:** security · **Tags:** frontend, security, images
+- **Learned:** 2026-12-26 from smile-plzz/HaorBoard-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-26)
 
 ### Interpolate boundary points during privacy trims on sparse routes
 
