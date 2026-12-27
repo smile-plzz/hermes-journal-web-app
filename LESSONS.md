@@ -5,7 +5,7 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-41 lessons · updated 2026-12-26 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+43 lessons · updated 2026-12-27 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
 
@@ -55,6 +55,15 @@ When automated generation scripts update existing entries or regenerate drafts, 
 - **Learned:** 2026-12-02 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-02)
 
 ## architecture
+
+### Pin active track pointers and preserve back-stacks during playlist shuffles
+
+Shuffling a playback queue in place often causes off-by-one errors or breaks backward traversal if the currently playing item is moved or history is lost. Tracklist solves this by computing a Fisher-Yates permutation across upcoming items while anchoring the active track index, ensuring that pressing 'Previous' continues walking backward through the exact heard history.
+
+- **Why it matters:** Users expect media players to remember what was previously played even after toggling shuffle mode; losing history leads to jarring jumps or infinite loops on previous-track triggers.
+- **How to apply:** In media queue stores, split or lock the played history partition before applying Fisher-Yates permutations to the unplayed queue, preserving the current index pointer.
+- **Category:** architecture · **Tags:** media-player, state-management, algorithms
+- **Learned:** 2026-12-27 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-27)
 
 ### Preserve legacy state tables during architectural model migrations
 
@@ -310,6 +319,15 @@ Importing validation schemas directly into client components bundles heavy parsi
 - **Learned:** 2026-12-15 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-15)
 
 ## data
+
+### Normalize hypergraph clique projections by event size to prevent modularity collapse
+
+Projecting multi-entity events (such as concert bills or co-authorship rosters) into pairwise network edges creates k*(k-1)/2 edges for an event of size k. In the Bangladesh music evolution dataset, a single 12-act bill contributed 66 edges, which depressed observed Louvain modularity from 0.428 to 0.159. Weighting edge contributions inversely against event cardinality prevents large shared events from dominating community detection.
+
+- **Why it matters:** Failing to normalize hypergraph projections causes large group events to distort clustering metrics and obscure real subcultural modularity.
+- **How to apply:** When projecting bipartite or hypergraph event data into pairwise adjacency graphs, scale each edge weight by 1 / (k - 1) or 2 / (k * (k - 1)) where k is the group size.
+- **Category:** data · **Tags:** graph-theory, data-modeling, clustering, networks
+- **Learned:** 2026-12-27 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-27)
 
 ### Compare file contents rather than relying solely on path metadata during duplicate identification
 
