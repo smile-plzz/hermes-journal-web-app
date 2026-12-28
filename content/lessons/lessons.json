@@ -1032,5 +1032,79 @@
     ],
     "seen": 1,
     "lastSeen": "2026-12-27"
+  },
+  {
+    "id": "2026-12-28-query-system-decoder-tables-rather-than-inferring-codec-abse",
+    "date": "2026-12-28",
+    "entrySlug": "2026-12-28",
+    "title": "Query system decoder tables rather than inferring codec absence from decode failures",
+    "insight": "When decoding images with optional or platform-dependent codecs (such as HEIC or RAW), an individual file failure—such as a macOS ._* AppleDouble resource fork file—must not be treated as a missing system decoder. In Luma, catching a null thumbnail on an invalid file caused .heic to be blacklisted globally in an in-memory dictionary. Querying the OS decoder registry (via Windows.Graphics.Imaging.BitmapDecoder.GetDecoderInformationEnumerator) verifies true platform codec presence without poisoning the application state on corrupted files.",
+    "whyItMatters": "Marking an entire format as unsupported due to one corrupted file or sidecar silently blanks all valid images of that format across the library until the app is restarted.",
+    "howToApply": "In media pipeline classes, expose a CanDecode(extension) method backed by the runtime decoder list (e.g. BitmapDecoder enumerator). Only record a format as uninstalled if CanDecode returns false, and always check the disk thumbnail cache before consulting codec capability flags.",
+    "category": "debugging",
+    "tags": [
+      "csharp",
+      "winui3",
+      "image-decoding",
+      "heic"
+    ],
+    "repos": [
+      "smile-plzz/Luma-windows-software"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/Luma-windows-software/commit/7ade5e666971d83d6fb4f7d627503be19b55f450",
+      "https://github.com/smile-plzz/Luma-windows-software/commit/c5f97f94800652ba1830714cfd6c07e6406c432f"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-28"
+  },
+  {
+    "id": "2026-12-28-split-longitude-bounding-predicates-in-sql-when-query-geomet",
+    "date": "2026-12-28",
+    "entrySlug": "2026-12-28",
+    "title": "Split longitude bounding predicates in SQL when query geometries cross the antimeridian",
+    "insight": "When a bounding box or polygon intersects the 180° antimeridian (international date line), the western longitude boundary can be numerically greater than the eastern boundary (for example, west = 175°, east = -175°). A standard SQL clause `BETWEEN minLon AND maxLon` evaluates to false for all records. Splitting the query into `(($west <= $east AND lon BETWEEN $west AND $east) OR ($west > $east AND (lon >= $west OR lon <= $east)))` allows database B-tree indexes to match candidates across the seam prior to evaluating high-precision polygon containment functions.",
+    "whyItMatters": "Without disjunctive longitude evaluation across the antimeridian, spatial filter queries across the Pacific or user-drawn global selections return empty record sets.",
+    "howToApply": "In SQLite or relational query builders dealing with geographic coordinates, check whether bounds.MinLon > bounds.MaxLon. Use a compound WHERE clause handling both standard and wrapped intervals before dispatching candidate coordinates to UDF ray-casting checks.",
+    "category": "data",
+    "tags": [
+      "sqlite",
+      "gis",
+      "spatial-indexing",
+      "sql"
+    ],
+    "repos": [
+      "smile-plzz/Luma-windows-software"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/Luma-windows-software/commit/bfed838e88b1f57b43bbefa8f4df686870a74e81",
+      "https://github.com/smile-plzz/Luma-windows-software/commit/00d4b00ea722a2b78df2c3883b85201c393bc545"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-28"
+  },
+  {
+    "id": "2026-12-28-guard-persistence-routines-against-uninitialized-lazy-ui-con",
+    "date": "2026-12-28",
+    "entrySlug": "2026-12-28",
+    "title": "Guard persistence routines against uninitialized lazy UI control defaults",
+    "insight": "When UI surfaces or overlays (such as map viewers or side panels) are loaded lazily, their backing view models or controls hold uninitialized default values until opened. If application-level save routines (like window closing or navigation transitions) read directly from UI controls without checking whether the view was ever initialized, those default control values overwrite user preferences stored in persistent settings.",
+    "whyItMatters": "Users lose their saved view configurations, zoom levels, and layout preferences simply by closing the app without interacting with that specific panel.",
+    "howToApply": "Track an explicit boolean flag (e.g. `mapSettingsAppliedOnce`) indicating whether the UI panel's controls have actually been loaded and bound to persisted state. In the serialization handler, exit early if the flag is false.",
+    "category": "debugging",
+    "tags": [
+      "winui3",
+      "state-management",
+      "desktop",
+      "settings"
+    ],
+    "repos": [
+      "smile-plzz/Luma-windows-software"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/Luma-windows-software/commit/1a87535e119e1f15740da2a379185612b481dfa4"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-28"
   }
 ]

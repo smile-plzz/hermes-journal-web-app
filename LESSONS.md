@@ -5,9 +5,27 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-43 lessons · updated 2026-12-27 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+46 lessons · updated 2026-12-28 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
+
+### Query system decoder tables rather than inferring codec absence from decode failures
+
+When decoding images with optional or platform-dependent codecs (such as HEIC or RAW), an individual file failure—such as a macOS ._* AppleDouble resource fork file—must not be treated as a missing system decoder. In Luma, catching a null thumbnail on an invalid file caused .heic to be blacklisted globally in an in-memory dictionary. Querying the OS decoder registry (via Windows.Graphics.Imaging.BitmapDecoder.GetDecoderInformationEnumerator) verifies true platform codec presence without poisoning the application state on corrupted files.
+
+- **Why it matters:** Marking an entire format as unsupported due to one corrupted file or sidecar silently blanks all valid images of that format across the library until the app is restarted.
+- **How to apply:** In media pipeline classes, expose a CanDecode(extension) method backed by the runtime decoder list (e.g. BitmapDecoder enumerator). Only record a format as uninstalled if CanDecode returns false, and always check the disk thumbnail cache before consulting codec capability flags.
+- **Category:** debugging · **Tags:** csharp, winui3, image-decoding, heic
+- **Learned:** 2026-12-28 from smile-plzz/Luma-windows-software — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-28)
+
+### Guard persistence routines against uninitialized lazy UI control defaults
+
+When UI surfaces or overlays (such as map viewers or side panels) are loaded lazily, their backing view models or controls hold uninitialized default values until opened. If application-level save routines (like window closing or navigation transitions) read directly from UI controls without checking whether the view was ever initialized, those default control values overwrite user preferences stored in persistent settings.
+
+- **Why it matters:** Users lose their saved view configurations, zoom levels, and layout preferences simply by closing the app without interacting with that specific panel.
+- **How to apply:** Track an explicit boolean flag (e.g. `mapSettingsAppliedOnce`) indicating whether the UI panel's controls have actually been loaded and bound to persisted state. In the serialization handler, exit early if the flag is false.
+- **Category:** debugging · **Tags:** winui3, state-management, desktop, settings
+- **Learned:** 2026-12-28 from smile-plzz/Luma-windows-software — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-28)
 
 ### Probe backup directories with temporary files to detect Controlled Folder Access
 
@@ -319,6 +337,15 @@ Importing validation schemas directly into client components bundles heavy parsi
 - **Learned:** 2026-12-15 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-15)
 
 ## data
+
+### Split longitude bounding predicates in SQL when query geometries cross the antimeridian
+
+When a bounding box or polygon intersects the 180° antimeridian (international date line), the western longitude boundary can be numerically greater than the eastern boundary (for example, west = 175°, east = -175°). A standard SQL clause `BETWEEN minLon AND maxLon` evaluates to false for all records. Splitting the query into `(($west <= $east AND lon BETWEEN $west AND $east) OR ($west > $east AND (lon >= $west OR lon <= $east)))` allows database B-tree indexes to match candidates across the seam prior to evaluating high-precision polygon containment functions.
+
+- **Why it matters:** Without disjunctive longitude evaluation across the antimeridian, spatial filter queries across the Pacific or user-drawn global selections return empty record sets.
+- **How to apply:** In SQLite or relational query builders dealing with geographic coordinates, check whether bounds.MinLon > bounds.MaxLon. Use a compound WHERE clause handling both standard and wrapped intervals before dispatching candidate coordinates to UDF ray-casting checks.
+- **Category:** data · **Tags:** sqlite, gis, spatial-indexing, sql
+- **Learned:** 2026-12-28 from smile-plzz/Luma-windows-software — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-28)
 
 ### Normalize hypergraph clique projections by event size to prevent modularity collapse
 
