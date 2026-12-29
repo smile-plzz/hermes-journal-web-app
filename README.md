@@ -41,9 +41,10 @@ Twice a day, at 03:17 and 15:17 Dhaka time, `.github/workflows/daily-journal.yml
 2. **Learn** — `scripts/write-learning-entry.mjs` sends that activity, the recent history of each project touched (earlier posts, their open questions and lessons) and the known lessons to the newest Gemini Flash model. It writes one thread per project (previously, today, still open) and 1–6 durable lessons. A lesson that repeats an earlier one reinforces it. Commits that only refresh generated files or lockfiles are ignored; no commits means no post. Releases and newly published repos mark the post as a milestone. An update keeps every link the post already had.
    If Flash stays unavailable for about half an hour, Flash-Lite writes the post and marks it `redo: true`; a later run rewrites it with Flash.
 3. **Study** — `scripts/study-lessons.mjs` picks up to 3 short lessons, reads the whole change, the pull request and the files around it, and writes a full page to `content/lessons/pages/`. Code checks that every link, file and code excerpt is in the source material; a page that fails keeps its short version. Lessons that turn out to teach nothing are marked `retired`, not deleted. Lessons from before `studyFrom` in `content/lessons/state.json` are left alone; move that date back to have them studied too.
-4. **Build knowledge outputs** — `scripts/lib/knowledge.mjs` regenerates `LESSONS.md`, `public/lessons.json`, `public/llms.txt`, `public/llms-full.txt` and `public/feed.xml`.
-5. **Validate and secret-scan** — the post is validated, then every staged line is scanned for credentials before commit. Long file paths and commit IDs pass only if they come from the commits just reviewed or are already published here.
-6. **Publish** — commit and push with the built-in `GITHUB_TOKEN`; Vercel deploys.
+4. **Guide** — `scripts/write-guides.mjs` uses the remaining requests to write or refresh up to 2 topic guides (`content/topics/`) and project briefs (`content/projects/`) whose posts or lessons changed.
+5. **Build knowledge outputs** — `scripts/lib/knowledge.mjs` regenerates `LESSONS.md`, `public/lessons.json`, `public/llms.txt`, `public/llms-full.txt`, `public/topics/`, `public/projects/` and `public/feed.xml`. `npm run build` does the same, so the site always matches the content.
+6. **Validate and secret-scan** — the post is validated, then every staged line is scanned for credentials before commit. Long file paths and commit IDs pass only if they come from the commits just reviewed or are already published here.
+7. **Publish** — commit and push with the built-in `GITHUB_TOKEN`; Vercel deploys.
 
 Setup: add a `GEMINI_API_KEY` repository secret (Settings → Secrets and variables → Actions). Gemini is used when that secret exists; otherwise `ANTHROPIC_API_KEY` is used. Each run makes at most 8 model requests, retries included, to fit the free tier. Optional: a `LEARNING_MODEL` repository variable to pick a specific model, and `SITE_URL` env if the domain changes.
 
@@ -59,21 +60,24 @@ npm run knowledge                          # rebuild LESSONS.md and public feeds
 
 ### For AI agents
 
+- `/topics/<topic>.md`, `/projects/<project>.md` — one topic or project: its guide and full lessons. Load only the one you need
 - `/llms.txt` — index of the hub
-- `/lessons.json` — every lesson, structured (category, tags, repos, commit evidence)
-- `/llms-full.txt` — every lesson as markdown
-- `LESSONS.md` — the same playbook in this repo; reference it from a project's `CLAUDE.md` / `AGENTS.md`
+- `/lessons.json` — every lesson, structured (topics, category, tags, repos, commit evidence)
+- `/llms-full.txt` — every lesson in full
+- `LESSONS.md` — short index in this repo: one rule and a link each; reference it from a project's `CLAUDE.md` / `AGENTS.md`
 
 ## Repository Architecture
 
 ```text
-app/                  # Next.js App Router: home, entries, projects, lessons, archive, search
+app/                  # Next.js App Router: home, entries, topics, lessons, projects, archive, search
 components/           # Shared navigation and entry cards
 content/journal/      # YYYY/MM/YYYY-MM-DD.md, the source of truth
-content/lessons/      # Knowledge base and run state
+content/lessons/      # Lesson facts, full pages (pages/) and run state
+content/topics/       # Topic guides
+content/projects/     # Project briefs
 content/milestones.json  # Releases of posts written before `releases` existed
 lib/                  # Content reading, lessons, project names
-scripts/              # Collect, write, validate, secret-scan, build feeds
+scripts/              # Collect, write, study, guide, validate, secret-scan, build feeds
 ```
 
 Entries are stored as Markdown files with YAML frontmatter:
