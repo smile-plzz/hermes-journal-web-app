@@ -27,7 +27,7 @@ const argv = process.argv.slice(2)
 const opt = (f, d) => (argv.indexOf(f) >= 0 ? argv[argv.indexOf(f) + 1] : d)
 const count = Number(opt('--count', 3))
 const ids = opt('--ids', '').split(',').filter(Boolean)
-const from = loadState().studyFrom ?? '2026-12-30'
+const from = loadState().studyFrom ?? '2026-01-01'
 
 const MAX_COMMITS = 3
 const MAX_DIFF_CHARS = 150_000
