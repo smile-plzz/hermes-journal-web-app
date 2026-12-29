@@ -2,8 +2,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import SiteNav from '../../../components/SiteNav'
 import { formatDate, getProjects } from '../../../lib/journal'
-import { getAllLessons } from '../../../lib/lessons'
-import { projectName } from '../../../lib/projects.mjs'
+import { getGuide } from '../../../lib/guides'
+import { getAllLessons, toHtml } from '../../../lib/lessons'
 
 interface Props {
   params: Promise<{ name: string }>
@@ -22,7 +22,8 @@ export default async function ProjectPage({ params }: Props) {
   const { name } = await params
   const project = getProjects().find(p => p.name === name)
   if (!project) notFound()
-  const lessons = getAllLessons().filter(l => l.repos.some(r => projectName(r) === name))
+  const lessons = getAllLessons().filter(l => l.projects.includes(name))
+  const brief = getGuide('projects', name)
 
   return (
     <div className="container">
@@ -35,6 +36,14 @@ export default async function ProjectPage({ params }: Props) {
         <SiteNav />
       </header>
 
+      {brief && (
+        <div className="entry-body brief">
+          <div dangerouslySetInnerHTML={{ __html: toHtml(brief.markdown) }} />
+          <p className="entry-date">Brief updated {formatDate(brief.updated)}</p>
+        </div>
+      )}
+
+      <h2 className="section-label" style={{ marginBottom: 16 }}>Post by post</h2>
       <ol className="story">
         {project.entries.map(e => (
           <li key={e.slug}>
@@ -52,8 +61,9 @@ export default async function ProjectPage({ params }: Props) {
         <section>
           <h2 className="section-label">What this project taught</h2>
           <ul className="link-list">
-            {lessons.map(l => <li key={l.id}><Link href={`/lessons#${l.id}`}>{l.title}</Link></li>)}
+            {lessons.map(l => <li key={l.id}><Link href={`/lessons/${l.id}`}>{l.title}</Link></li>)}
           </ul>
+          <p className="entry-date">For AI agents: <a href={`/projects/${name}.md`}>this project as one markdown file</a></p>
         </section>
       )}
     </div>

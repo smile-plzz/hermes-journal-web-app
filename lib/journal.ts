@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
 import { Marked } from 'marked'
+import { LESSONS_HEADING } from './post.mjs'
 import { projectsOf } from './projects.mjs'
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'journal')
@@ -48,7 +49,8 @@ export function getAllEntriesSync(): JournalEntry[] {
   for (const monthDir of dirs(CONTENT_DIR).flatMap(dirs)) {
     for (const file of fs.readdirSync(monthDir).filter(f => f.endsWith('.md'))) {
       const slug = file.replace(/\.md$/, '')
-      const { data, content } = matter(fs.readFileSync(path.join(monthDir, file), 'utf-8'))
+      const { data, content: raw } = matter(fs.readFileSync(path.join(monthDir, file), 'utf-8'))
+      const content = raw.split(LESSONS_HEADING)[0].trim()
       const releases = data.releases ? strings(data.releases) : backfilled[slug] ?? []
 
       results.push({
@@ -87,12 +89,4 @@ export function getProjects(): Project[] {
 
 export function formatDate(slug: string, options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' }): string {
   return new Date(`${slug}T00:00:00`).toLocaleDateString('en-US', options)
-}
-
-export function searchEntries(query: string): JournalEntry[] {
-  if (!query.trim()) return []
-  const q = query.toLowerCase()
-  return getAllEntriesSync().filter(e =>
-    [e.title, e.summary, e.content, ...e.tags, ...e.projects].some(t => t.toLowerCase().includes(q)),
-  )
 }
