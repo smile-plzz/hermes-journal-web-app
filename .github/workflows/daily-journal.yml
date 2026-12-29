@@ -2,13 +2,26 @@ name: Daily Journal Publishing
 
 on:
   schedule:
-    - cron: '0 21 * * *'
+    # The journal day runs 3 am to 3 am in Dhaka. GitHub often starts these
+    # hours late; the scripts file work by commit time, so that is harmless.
+    - cron: '17 3 * * *'
+      timezone: 'Asia/Dhaka'
+    - cron: '17 15 * * *'
+      timezone: 'Asia/Dhaka'
   workflow_dispatch:
     inputs:
-      force:
-        description: Rewrite today's post even if it already exists
+      preview:
+        description: Run the real model but publish nothing; the result is attached to the run
         type: boolean
         default: false
+      since:
+        description: Preview only. Review commits from this time (ISO), instead of since the last run
+        type: string
+        default: ''
+      until:
+        description: Preview only. Review commits up to this time (ISO)
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -17,9 +30,14 @@ concurrency:
   group: daily-journal
   cancel-in-progress: false
 
+env:
+  # Runs from any other branch never publish.
+  PUBLISH: ${{ github.ref == 'refs/heads/main' && !inputs.preview }}
+
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,58 +55,79 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test the pipeline
+        run: npm test
+
       - name: Configure Git author
         run: |
           git config user.name "Hermes Journal Bot"
           git config user.email "hermespublish@users.noreply.github.com"
 
-      # Every commit pushed to the owner's public repos since the last post.
+      # Commits pushed to the owner's public repos, up to the end of one journal day.
       - name: Collect git activity
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/collect-git-activity.mjs --out .activity.json
+          SINCE: ${{ inputs.since }}
+          UNTIL: ${{ inputs.until }}
+        run: |
+          window=()
+          if [ "$PUBLISH" != "true" ] && [ -n "$SINCE" ]; then window+=(--since "$SINCE"); fi
+          if [ "$PUBLISH" != "true" ] && [ -n "$UNTIL" ]; then window+=(--until "$UNTIL"); fi
+          node scripts/collect-git-activity.mjs --out .activity.json "${window[@]}"
+          node scripts/collect-git-activity.mjs --redo --out .redo.json
 
-      # The model reviews the activity, writes the post and updates the lessons.
-      # Gemini when GEMINI_API_KEY is set, else Claude. Optional repo variable
-      # LEARNING_MODEL overrides the model. Prints "WROTE <path>" on success.
-      - name: Review changes and write today's post
-        id: learn
+      # Writes or updates the day's post, then redoes the oldest post Flash-Lite wrote.
+      - name: Review changes and write the post
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LEARNING_MODEL: ${{ vars.LEARNING_MODEL }}
         run: |
-          set -o pipefail
-          flags=""
-          if [ "${{ inputs.force }}" = "true" ]; then flags="--force"; fi
-          node scripts/write-learning-entry.mjs --activity .activity.json $flags | tee learn.log
-          if grep -q '^WROTE ' learn.log; then
-            echo "entry=$(grep '^WROTE ' learn.log | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
-          fi
+          node scripts/write-learning-entry.mjs --activity .activity.json
+          node scripts/write-learning-entry.mjs --activity .redo.json
 
-      - name: Validate today's post
-        if: steps.learn.outputs.entry
-        run: node scripts/validate-entry.js "${{ steps.learn.outputs.entry }}"
-
-      - name: Commit, secret-scan and push
-        if: steps.learn.outputs.entry
+      - name: Validate, stage and secret-scan
         run: |
-          entry="${{ steps.learn.outputs.entry }}"
-          git add "$entry" content/lessons LESSONS.md public/lessons.json public/llms.txt public/llms-full.txt public/feed.xml
-
-          if git diff --cached --quiet; then
-            echo "No changes — today's post already published."
-            exit 0
-          fi
-
+          git add content LESSONS.md public
+          git diff --cached --name-only --diff-filter=AM -- content/journal | while read -r entry; do
+            node scripts/validate-entry.js "$entry"
+          done
           # Everything here goes public: scan every staged line, not just the post.
           node scripts/secret-scan.js --staged
 
-          title=$(node -e "console.log(require('gray-matter').read(process.argv[1]).data.title)" "$entry")
-          git commit -m "journal: $(date -u '+%B %d, %Y') — ${title}"
+      - name: Keep the preview
+        if: env.PUBLISH != 'true'
+        run: |
+          git diff --cached > preview.patch
+          mkdir preview
+          git diff --cached --name-only --diff-filter=AM -- content | xargs -r cp --parents -t preview
+
+      - name: Attach the preview
+        if: env.PUBLISH != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: |
+            preview
+            preview.patch
+
+      - name: Commit and push
+        if: env.PUBLISH == 'true'
+        run: |
+          if git diff --cached --quiet; then
+            echo "Nothing new to publish."
+            exit 0
+          fi
+
+          entry=$(git diff --cached --name-only --diff-filter=AM -- content/journal | tail -1)
+          if [ -n "$entry" ]; then
+            git commit -m "$(node -e "const d=require('gray-matter').read(process.argv[1]).data; console.log('journal: ' + d.date + ' — ' + d.title)" "$entry")"
+          else
+            git commit -m "learn: improve the knowledge base"
+          fi
 
           git remote set-url origin \
             "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          # A long run may find new commits on main: put ours on top.
+          git pull --rebase origin main
           git push origin HEAD:main
-
-          echo "Published: $entry"

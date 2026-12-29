@@ -41,11 +41,6 @@ export const saveLessons = lessons => writeFile(LESSONS_FILE, JSON.stringify(les
 export const loadState = () => readJson(STATE_FILE, {})
 export const saveState = state => writeFile(STATE_FILE, JSON.stringify(state, null, 2) + '\n')
 
-export function lastLearningRun() {
-  const s = loadState()
-  return s.lastRun ? new Date(s.lastRun) : null
-}
-
 export function loadEntries() {
   const out = []
   if (!fs.existsSync(JOURNAL_DIR)) return out
