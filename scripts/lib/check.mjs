@@ -17,10 +17,12 @@ export const citedFiles = markdown =>
 /**
  * material: all text the model was given. files: every real path it may name.
  */
-export function checkPage(markdown, { material, files, minWords = 0, maxWords = Infinity }) {
+export function checkPage(markdown, { material, files, minWords = 0, maxWords = Infinity, needsCode = false }) {
   const problems = []
 
-  for (const [, url] of markdown.matchAll(/\]\(([^)\s]+)\)/g)) {
+  const linked = [...markdown.matchAll(/\]\(([^)\s]+)\)/g)].map(m => m[1])
+  const bare = (markdown.match(/https?:\/\/[^\s)\]>`"']+/g) ?? []).map(u => u.replace(/[.,;:]+$/, ''))
+  for (const url of new Set([...linked, ...bare])) {
     if (!material.includes(url)) problems.push(`Link is not in the material: ${url}`)
   }
   for (const file of citedFiles(markdown)) {
@@ -34,6 +36,8 @@ export function checkPage(markdown, { material, files, minWords = 0, maxWords = 
     .filter(l => l.length > 8 && !/^(\/\/|#|\/\*|\*|<!--|--)|\.\.\.|…/.test(l))
   const invented = code.filter(l => !source.includes(l))
   if (invented.length > code.length * 0.2) problems.push(`Code is not copied from the material: ${invented.slice(0, 3).join(' | ')}`)
+
+  if (needsCode && !code.length) problems.push('Has no code excerpt: copy a short one from the material into a fenced block')
 
   const words = markdown.split(/\s+/).length
   if (words < minWords) problems.push(`Too short: ${words} words, at least ${minWords} needed`)

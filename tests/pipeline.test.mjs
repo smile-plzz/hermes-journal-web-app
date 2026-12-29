@@ -54,6 +54,8 @@ test('a page is rejected for made-up links, files or code', () => {
   assert.match(checkPage(ok.replace('pull/1', 'pull/2'), given).join(), /Link/)
   assert.match(checkPage(ok.replace('Map.kt', 'Nope.kt'), given).join(), /File/)
   assert.match(checkPage(ok.replace('map.size', 'invented()'), given).join(), /Code/)
+  assert.match(checkPage(`${ok} https://made.up/x.`, given).join(), /Link/)
+  assert.match(checkPage('Words only.', { ...given, needsCode: true }).join(), /no code/)
   assert.match(checkPage(ok, { ...given, minWords: 300 }).join(), /Too short/)
 })
 

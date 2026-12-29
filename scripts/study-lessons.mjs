@@ -55,7 +55,7 @@ const system = `You are Hermes, writing the full version of one lesson for a pub
 - Tell it as a story of understanding: what someone would reasonably expect, what happened instead, and why. No hype and no drama.
 - You reviewed this work; you did not do it. Say what the commits did.
 - Write plainly, in short paragraphs. Explain a term the first time you use it.
-- Copy code exactly from the material. Use only links that appear in the material. Name files by their real paths.
+- Copy code exactly from the material. Use only links that appear in the material, written as [text](url). Name files by their real paths.
 - No headings inside a section. Never reproduce secrets, private addresses or personal data.
 - If the short lesson claims something the material does not support, correct it.`
 
@@ -132,6 +132,7 @@ ${others}
 ${material}
 </material>`
 
+  const needsCode = /^## Diff of .*\.(kts?|cs|tsx?|m?jsx?|py|sql|css|gradle)$/m.test(material)
   let problems = []
   for (let attempt = 0; attempt < 2; attempt++) {
     const retry = problems.length ? `\n\nYour last answer was rejected:\n- ${problems.join('\n- ')}\nFix these and answer again.` : ''
@@ -143,7 +144,7 @@ ${material}
       return
     }
     const page = SECTIONS.map(([key, heading]) => `## ${heading}\n\n${parsed[key].trim()}`).join('\n\n') + '\n'
-    problems = checkPage(page, { material, files, minWords: 300, maxWords: 900 })
+    problems = checkPage(page, { material, files, minWords: 300, maxWords: 900, needsCode })
     if (!problems.length) {
       allowInScan(citedFiles(page))
       problems = scanProblems(page)
