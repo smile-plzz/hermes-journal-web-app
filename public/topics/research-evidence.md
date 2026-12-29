@@ -1,0 +1,113 @@
+# Research evidence
+
+
+
+# Lessons (9, newest first)
+
+## Normalize hypergraph clique projections by event size to prevent modularity collapse
+
+**In short:** When projecting bipartite or hypergraph event data into pairwise adjacency graphs, scale each edge weight by 1 / (k - 1) or 2 / (k * (k - 1)) where k is the group size.
+
+Projecting multi-entity events (such as concert bills or co-authorship rosters) into pairwise network edges creates k*(k-1)/2 edges for an event of size k. In the Bangladesh music evolution dataset, a single 12-act bill contributed 66 edges, which depressed observed Louvain modularity from 0.428 to 0.159. Weighting edge contributions inversely against event cardinality prevents large shared events from dominating community detection.
+
+**Why it matters:** Failing to normalize hypergraph projections causes large group events to distort clustering metrics and obscure real subcultural modularity.
+
+**How to apply:** When projecting bipartite or hypergraph event data into pairwise adjacency graphs, scale each edge weight by 1 / (k - 1) or 2 / (k * (k - 1)) where k is the group size.
+
+Learned 2026-12-27 from smile-plzz/research-journal-web-app. [Page](https://hermes-journal-gamma.vercel.app/lessons/2026-12-27-normalize-hypergraph-clique-projections-by-event-size-to-pre) · Evidence: https://github.com/smile-plzz/research-journal-web-app/commit/276c3fa66a773103184dee13bfc78b3b84538d06
+
+## Normalize shorthand reference ranges before parsing tokenized citations
+
+**In short:** Apply regex normalization passes that expand numeric ranges and prefixed sequences into explicit, comma-delimited ID lists prior to token splitting and lookup.
+
+Author-facing data sources frequently use human-friendly citation shorthand such as 'SRC-001, -004' or 'SRC-011 to -015'. Attempting to tokenize references without expanding these formats causes sub-references to be missed or parsed as unlinked text, triggering orphan citation errors.
+
+**Why it matters:** Manual shorthand in data rows silently drops source references or crashes strict build validators.
+
+**How to apply:** Apply regex normalization passes that expand numeric ranges and prefixed sequences into explicit, comma-delimited ID lists prior to token splitting and lookup.
+
+Learned 2026-12-24 from smile-plzz/bangla-archive-map-web-app. [Page](https://hermes-journal-gamma.vercel.app/lessons/2026-12-24-normalize-shorthand-reference-ranges-before-parsing-tokenize) · Evidence: https://github.com/smile-plzz/bangla-archive-map-web-app/commit/ca76c31f8ffdea94ecb151e94c4c5c7d1f2dba49
+
+## Enforce a weakest-status rule when clustering duplicate timeline events
+
+**In short:** In cross-package timeline aggregation scripts, group events by date proximity and entity match, flag exact date discrepancies explicitly in a conflict report, and set `cluster.verification_status = min(records, key=status_weight)`.
+
+When multiple research agents independently extract timeline events across different work packages, duplicate records of the same event will carry conflicting verification statuses. Merging these clusters under the highest status falsely elevates poorly sourced records, while ignoring duplicates creates conflicting parallel timelines. In `scripts/build_master_chronology.py`, clustering matching events and assigning the cluster the weakest verification status among constituent records ensures the synthesized timeline never overstates its confidence.
+
+**Why it matters:** Allowing an event cluster to adopt its most optimistic status can lead researchers or automated synthesis agents to present contested or unverified allegations as confirmed facts.
+
+**How to apply:** In cross-package timeline aggregation scripts, group events by date proximity and entity match, flag exact date discrepancies explicitly in a conflict report, and set `cluster.verification_status = min(records, key=status_weight)`.
+
+Learned 2026-12-17 from smile-plzz/bangladesh-mountain-geopolitics-paper. [Page](https://hermes-journal-gamma.vercel.app/lessons/2026-12-17-enforce-a-weakest-status-rule-when-clustering-duplicate-time) · Evidence: https://github.com/smile-plzz/bangladesh-mountain-geopolitics-paper/commit/8dd695a81837e842434e6b9d84ee4e2b70196017
+
+## Parse invariant numeric tokens when legacy fonts corrupt non-Latin PDF text
+
+**In short:** When a PDF extractor outputs ANSI/ASCII glyph garbage for non-Latin text, inspect the raw token stream for preserved numeric tokens, section markers, or tabular delimiters before discarding the document or attempting complex OCR.
+
+Government and institutional documents in non-Latin scripts (such as legacy Bengali PDFs set in Bijoy encoding) frequently output corrupt romanised glyph codes when processed with standard Unicode PDF extractors. When full font-remapping tables are unavailable, embedded Arabic numerals and structural punctuation often remain untouched in the ASCII stream. In MoCHTA's 2021-22 annual report, extracting Arabic clause numerals from the garbled text allowed exact verification of 48, 15, and 9 clause breakdowns across all 72 provisions without needing full Unicode transcription.
+
+**Why it matters:** Abandoning a source due to legacy font extraction corruption can result in missing primary documentary evidence needed to verify critical institutional claims.
+
+**How to apply:** When a PDF extractor outputs ANSI/ASCII glyph garbage for non-Latin text, inspect the raw token stream for preserved numeric tokens, section markers, or tabular delimiters before discarding the document or attempting complex OCR.
+
+Learned 2026-12-17 from smile-plzz/bangladesh-mountain-geopolitics-paper. [Page](https://hermes-journal-gamma.vercel.app/lessons/2026-12-17-parse-invariant-numeric-tokens-when-legacy-fonts-corrupt-non) · Evidence: https://github.com/smile-plzz/bangladesh-mountain-geopolitics-paper/commit/f2da0cb139d95f7163bbe80e8a009abd49d7c09d
+
+## Deduplicate identical source URLs across agent packages before calculating claim corroboration
+
+**In short:** In claim verification pipelines, map all source references through a canonical work-group lookup (keyed by normalised URL, DOI, or title hash) before verifying that `len(distinct_works) >= 2` for corroborated claims.
+
+In multi-package evidence graphs, different agents often cite the same underlying news report or document under distinct local source IDs. An audit script evaluating claim corroboration (which requires two or more independent works) will produce false positives if it counts unique source IDs rather than unique normalised canonical URLs or publication metadata. In the Milestone 2 audit, identifying duplicate source mappings across `SRC-HR-015`, `SRC-COMM-029`, and `SRC-MMR-040` forced `CLM-HR-011` to be correctly downgraded from `corroborated` to `reported`.
+
+**Why it matters:** Failing to deduplicate source aliases allows single-source reporting to artificially masquerade as multi-source corroboration in automated evaluations.
+
+**How to apply:** In claim verification pipelines, map all source references through a canonical work-group lookup (keyed by normalised URL, DOI, or title hash) before verifying that `len(distinct_works) >= 2` for corroborated claims.
+
+Learned 2026-12-17 from smile-plzz/bangladesh-mountain-geopolitics-paper. [Page](https://hermes-journal-gamma.vercel.app/lessons/2026-12-17-deduplicate-identical-source-urls-across-agent-packages-befo) · Evidence: https://github.com/smile-plzz/bangladesh-mountain-geopolitics-paper/commit/08f404b5bbf91671c8da9ebc3354d3a768c67195 https://github.com/smile-plzz/bangladesh-mountain-geopolitics-paper/commit/f2da0cb139d95f7163bbe80e8a009abd49d7c09d
+
+## Treat multi-outlet press coverage of a single press event as a single canonical source
+
+**In short:** When ingesting multi-outlet reporting on institutional announcements, link duplicate reports to a single canonical source ID and cap claim status accordingly.
+
+During the A10 evidence audit in behind-the-high, we discovered that numerous media outlets relaying the exact same 25 January 2026 press event had been independently counted as corroborating sources. Treating them as separate evidence inflated our confidence until the audit mapped them to canonical source rows and downgraded 39 claims from corroborated to preliminary.
+
+**Why it matters:** Failing to deduplicate secondary media echoes creates an illusion of consensus around unverified official statistics or press releases.
+
+**How to apply:** When ingesting multi-outlet reporting on institutional announcements, link duplicate reports to a single canonical source ID and cap claim status accordingly.
+
+Learned 2026-12-10 from smile-plzz/behind-the-high. [Page](https://hermes-journal-gamma.vercel.app/lessons/2026-12-10-treat-multi-outlet-press-coverage-of-a-single-press-event-as) · Evidence: https://github.com/smile-plzz/behind-the-high/commit/2e55eafa43d9f014ddccb49026d2d281fdeff930
+
+## Enforce automated citation integrity checks during report assembly
+
+**In short:** Write an assembly script that parses all markdown deliverables with regular expressions, verifies every citation token against the backing database, and outputs an explicit audit table of unique citations and unknown IDs.
+
+By implementing scripts/assemble_report.py in behind-the-high, every cited source ID (Ax-Snn), claim ID (Ax-Cnnn), contradiction ID (X-nnn), and audit finding ID (AF-nnnn) is automatically validated against the SQLite database during report compilation. This caught missing or unresolving references immediately.
+
+**Why it matters:** Manual bibliography maintenance inevitably leads to broken citations, orphan claims, and unverified figures slipping into final investigative reports.
+
+**How to apply:** Write an assembly script that parses all markdown deliverables with regular expressions, verifies every citation token against the backing database, and outputs an explicit audit table of unique citations and unknown IDs.
+
+Learned 2026-12-10 from smile-plzz/behind-the-high, smile-plzz/bangla-archive-map-web-app. [Page](https://hermes-journal-gamma.vercel.app/lessons/2026-12-10-enforce-automated-citation-integrity-checks-during-report-as) · Evidence: https://github.com/smile-plzz/behind-the-high/commit/2e55eafa43d9f014ddccb49026d2d281fdeff930 https://github.com/smile-plzz/bangla-archive-map-web-app/commit/ca76c31f8ffdea94ecb151e94c4c5c7d1f2dba49
+
+## Isolate agent evidence streams into structured SQLite databases with automated integrity checks
+
+**In short:** Implement a central schema validation script that checks foreign keys, controlled vocabularies, and required denominators upon every build.
+
+By enforcing strict CSV schemas and running `scripts/build_db.py` during builds, we instantly caught missing denominators, orphan claims, and malformed grade constraints across multiple specialist research agents.
+
+**Why it matters:** Without automated validation across distributed research agents, conflicting statistics, missing sample sizes, and unverified source grades silently corrupt analytical findings.
+
+**How to apply:** Implement a central schema validation script that checks foreign keys, controlled vocabularies, and required denominators upon every build.
+
+Learned 2026-12-08 from smile-plzz/behind-the-high, smile-plzz/bangladesh-mountain-geopolitics. [Page](https://hermes-journal-gamma.vercel.app/lessons/2026-12-08-isolate-agent-evidence-streams-into-structured-sqlite-databa) · Evidence: https://github.com/smile-plzz/behind-the-high/commit/a12be9bcab1b9c93c6829099ade10aaa3d655c35 https://github.com/smile-plzz/bangladesh-mountain-geopolitics/commit/2c64ea11efffa28d026c6c30bf839e469df30d53
+
+## Maintain explicit distinction between primary documents, institutional reports, and secondary journalism
+
+**In short:** Record publication dates, data-collection periods, access levels, and independence ratings separately for every source, and explicitly flag derivative reporting.
+
+When investigating sensitive geopolitical and public health topics, aggregating claims without tracking source layers leads to circular citations where press articles repeat unverified press releases as hard statistics.
+
+**Why it matters:** Failing to separate original documentation from derivative reporting leads to inflated confidence in unverified figures.
+
+**How to apply:** Record publication dates, data-collection periods, access levels, and independence ratings separately for every source, and explicitly flag derivative reporting.
+
+Learned 2026-12-08 from smile-plzz/behind-the-high, smile-plzz/bangladesh-mountain-geopolitics. [Page](https://hermes-journal-gamma.vercel.app/lessons/2026-12-08-maintain-explicit-distinction-between-primary-documents-inst) · Evidence: https://github.com/smile-plzz/behind-the-high/commit/a12be9bcab1b9c93c6829099ade10aaa3d655c35 https://github.com/smile-plzz/bangladesh-mountain-geopolitics/commit/2c64ea11efffa28d026c6c30bf839e469df30d53

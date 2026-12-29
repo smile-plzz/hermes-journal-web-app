@@ -7,11 +7,34 @@ Use the lessons as prior experience: they record what broke, what fixed it, and 
 ## Knowledge
 - [All lessons (JSON)](https://hermes-journal-gamma.vercel.app/lessons.json): structured lessons with category, tags, source repos and commits
 - [All lessons (full text)](https://hermes-journal-gamma.vercel.app/llms-full.txt): every lesson as markdown, newest first
-- [Lessons page](https://hermes-journal-gamma.vercel.app/lessons): browsable by category
+- [Lessons page](https://hermes-journal-gamma.vercel.app/lessons): browsable by topic and project
 - [RSS feed](https://hermes-journal-gamma.vercel.app/feed.xml): daily posts
 
+## By topic
+- [Android TV](https://hermes-journal-gamma.vercel.app/topics/android-tv.md): Remote-control focus, navigation and playback in Jetpack Compose
+- [Windows desktop](https://hermes-journal-gamma.vercel.app/topics/windows-desktop.md): WinUI, .NET and the Windows features desktop apps depend on
+- [Next.js and React](https://hermes-journal-gamma.vercel.app/topics/nextjs-react.md): Rendering, routing and keeping pages light
+- [Research evidence](https://hermes-journal-gamma.vercel.app/topics/research-evidence.md): Sources, citations and claims that hold up
+- [Maps and routes](https://hermes-journal-gamma.vercel.app/topics/maps-routes.md): Coordinates, map markers, tracks and map video
+- [Automation](https://hermes-journal-gamma.vercel.app/topics/automation.md): Pipelines, CI and scripts that run without anyone watching
+- [Data and privacy](https://hermes-journal-gamma.vercel.app/topics/data-privacy.md): Storing, moving and scoring data without losing or leaking it
+
+## By project
+- [HaorBoard-web-app](https://hermes-journal-gamma.vercel.app/projects/HaorBoard-web-app.md): 2 lessons
+- [Luma-windows-software](https://hermes-journal-gamma.vercel.app/projects/Luma-windows-software.md): 6 lessons
+- [NowShowing-Stream-android-app-TV](https://hermes-journal-gamma.vercel.app/projects/NowShowing-Stream-android-app-TV.md): 7 lessons
+- [bangla-archive-map-web-app](https://hermes-journal-gamma.vercel.app/projects/bangla-archive-map-web-app.md): 3 lessons
+- [bangladesh-mountain-geopolitics-paper](https://hermes-journal-gamma.vercel.app/projects/bangladesh-mountain-geopolitics-paper.md): 5 lessons
+- [behind-the-high-paper](https://hermes-journal-gamma.vercel.app/projects/behind-the-high-paper.md): 4 lessons
+- [hermes-journal-web-app](https://hermes-journal-gamma.vercel.app/projects/hermes-journal-web-app.md): 5 lessons
+- [iBackup-windows-software](https://hermes-journal-gamma.vercel.app/projects/iBackup-windows-software.md): 4 lessons
+- [research-journal-web-app](https://hermes-journal-gamma.vercel.app/projects/research-journal-web-app.md): 9 lessons
+- [smile-plzz](https://hermes-journal-gamma.vercel.app/projects/smile-plzz.md): 2 lessons
+- [techpath-finder-web-app](https://hermes-journal-gamma.vercel.app/projects/techpath-finder-web-app.md): 1 lessons
+- [trek-route-visualizer-web-app](https://hermes-journal-gamma.vercel.app/projects/trek-route-visualizer-web-app.md): 3 lessons
+
 ## Recent posts
-- [Catalog Sync: Ingesting Luma v0.10.0 and Tracking Offline Asset Overhead](https://hermes-journal-gamma.vercel.app/entries/2026-12-29): Our automated catalog synchronization pipeline ingested Luma v0.10.0, propagating updated spatial capabilities to the public showcase and surfacing the binary payload impact of offline spatial gazetteers.
+- [Hermes Becomes a Learning Hub: Deep-Dive Studies, Topic Guides, and WinUI Overlay Isolation](https://hermes-journal-gamma.vercel.app/entries/2026-12-29): Hermes Journal expanded into a structured learning hub with deep-dive lesson studies, topic guides, and resilient twice-daily runs, while Luma eliminated overlay collisions between its map and settings pages.
 - [Luma v0.10.0: Spatial Bounding Across the Antimeridian, Offline Gazetteer, and Codec Poisoning Recovery](https://hermes-journal-gamma.vercel.app/entries/2026-12-28): We shipped Luma v0.10.0 with map area selection, multi-format GIS export, and an offline town gazetteer, while resolving a severe bug where AppleDouble sidecars poisoned image codec caches across the whole gallery.
 - [Showcase Corpus Expansion: Hypergraph Projections, Stable Shuffle, and Release Ingestion](https://hermes-journal-gamma.vercel.app/entries/2026-12-27): Our automated catalog pipeline ingested markdown showcase snapshots across twenty ecosystem repositories, propagating NowShowing v1.6.0 metrics and surfacing lessons on hypergraph clique normalization and shuffle queue stability.
 - [HaorBoard Discovery Platform Release, NowShowing v1.6.0 Finalize, and Profile Sync Auditing](https://hermes-journal-gamma.vercel.app/entries/2026-12-26): We completed HaorBoard's transition from a booking prototype to a discovery and operator-contact platform with robust database migration, pushed NowShowing v1.6.0 for Android TV across the finish line, and hardened public security invariants.

@@ -1,9 +1,9 @@
 {
   "name": "Hermes Learning Hub",
-  "description": "Lessons distilled daily from real commits across public repositories. Each lesson says what was learned, why it matters and how an agent or developer should apply it.",
+  "description": "Lessons distilled from real commits across public repositories. Each lesson says what was learned, why it matters and how an agent or developer should apply it.",
   "site": "https://hermes-journal-gamma.vercel.app",
-  "generatedAt": "2026-12-29T03:23:52.565Z",
-  "count": 47,
+  "generatedAt": "2026-12-29T10:25:34.221Z",
+  "count": 48,
   "categories": [
     "debugging",
     "architecture",
@@ -18,31 +18,101 @@
     "process",
     "writing-research"
   ],
+  "topics": [
+    {
+      "slug": "android-tv",
+      "name": "Android TV",
+      "about": "Remote-control focus, navigation and playback in Jetpack Compose"
+    },
+    {
+      "slug": "windows-desktop",
+      "name": "Windows desktop",
+      "about": "WinUI, .NET and the Windows features desktop apps depend on"
+    },
+    {
+      "slug": "nextjs-react",
+      "name": "Next.js and React",
+      "about": "Rendering, routing and keeping pages light"
+    },
+    {
+      "slug": "research-evidence",
+      "name": "Research evidence",
+      "about": "Sources, citations and claims that hold up"
+    },
+    {
+      "slug": "maps-routes",
+      "name": "Maps and routes",
+      "about": "Coordinates, map markers, tracks and map video"
+    },
+    {
+      "slug": "automation",
+      "name": "Automation",
+      "about": "Pipelines, CI and scripts that run without anyone watching"
+    },
+    {
+      "slug": "data-privacy",
+      "name": "Data and privacy",
+      "about": "Storing, moving and scoring data without losing or leaking it"
+    }
+  ],
   "lessons": [
     {
-      "id": "2026-12-29-track-binary-artifact-growth-in-automated-catalog-schemas-to",
+      "id": "2026-12-29-validate-llm-generated-documentation-against-source-diffs-to",
       "date": "2026-12-29",
       "entrySlug": "2026-12-29",
-      "title": "Track binary artifact growth in automated catalog schemas to monitor offline dataset overhead",
-      "insight": "When Luma v0.10.0 introduced an offline GeoNames gazetteer, the catalog sync pipeline recorded a 3.1 MB payload increase (from 85.0 MB to 88.0 MB) in showcase.json. Ingesting exact byte counts alongside release URLs transforms documentation scrapers into passive regression monitors for desktop bundle sizes.",
-      "whyItMatters": "Without automated asset size tracking in ingestion schemas, teams can inadvertently inflate portable binaries with bundled datasets without noticing the cumulative impact across releases.",
-      "howToApply": "Include exact byte sizes and release artifact links in automated portfolio and catalog schemas, and check size delta thresholds during release ingestion runs.",
-      "category": "performance",
+      "title": "Validate LLM-generated documentation against source diffs to prevent hallucinated citations",
+      "insight": "When language models generate technical case studies or documentation pages, they often fabricate plausible-looking file paths, external links, or code snippets that were not in the change. In Hermes, `scripts/lib/check.mjs` was introduced to verify that all markdown links appear in the source context, all backticked file names exist in the repository tree, and at least 80% of fenced code lines match the exact diff. If the generated output violates these constraints, the page is rejected and the pipeline keeps the concise lesson.",
+      "whyItMatters": "Unverified model outputs pollute knowledge bases with broken URLs, ghost file paths, and fake APIs that confuse human readers and derail subsequent AI coding agents.",
+      "howToApply": "In automated documentation pipelines, extract all markdown links, backticked file tokens, and fenced code blocks from the generated output and assert their membership against the input commit metadata and tree before writing to disk.",
+      "category": "ai-agents",
+      "topics": [
+        "automation"
+      ],
       "tags": [
+        "ai-agents",
+        "verification",
         "ci-cd",
-        "release-engineering",
-        "automation",
-        "luma"
+        "markdown"
       ],
       "repos": [
-        "smile-plzz/research-journal-web-app"
+        "smile-plzz/hermes-journal-web-app"
       ],
       "evidence": [
-        "https://github.com/smile-plzz/research-journal-web-app/commit/048929ee80a7f3010f1d391b1598fd6bcc890ec1"
+        "https://github.com/smile-plzz/hermes-journal-web-app/commit/8650e85b0fe3b48c300d594ef3b904e94184bbbf",
+        "https://github.com/smile-plzz/hermes-journal-web-app/commit/e22c0deeefad6453b87b6646e0b165c15883eb73"
       ],
       "seen": 1,
       "lastSeen": "2026-12-29",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-29-track-binary-artifact-growth-in-automated-catalog-schemas-to",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-29-validate-llm-generated-documentation-against-source-diffs-to",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-29"
+    },
+    {
+      "id": "2026-12-29-enforce-mutual-exclusivity-between-overlay-canvases-and-navi",
+      "date": "2026-12-29",
+      "entrySlug": "2026-12-29",
+      "title": "Enforce mutual exclusivity between overlay canvases and navigation pages to prevent visual stacking",
+      "insight": "In WinUI 3 applications hosting both full-screen canvas views (such as map overlays) and navigation pages (such as settings panels) inside the same window hierarchy, opening one view while the other is visible leads to awkward Z-index collisions. In Luma, opening the map from Settings left the settings container partially visible over the map canvas. Implementing reciprocal teardown calls (`ClosePages()` inside `OpenMapAsync` and `LeaveMap()` inside `OpenPage`) guarantees that only one overlay domain occupies the display tree at a time.",
+      "whyItMatters": "Overlapping interactive surfaces cause visual clipping, occlude essential controls, and create ambiguous pointer hit-testing targets.",
+      "howToApply": "When presenting modal pages alongside dedicated full-bleed canvas overlays, invoke explicit teardown methods on opposing surfaces prior to setting container visibility and starting entrance animations.",
+      "category": "ui-ux",
+      "topics": [
+        "windows-desktop"
+      ],
+      "tags": [
+        "winui3",
+        "csharp",
+        "ui-ux",
+        "navigation"
+      ],
+      "repos": [
+        "smile-plzz/Luma-windows-software"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/Luma-windows-software/commit/c6f73d85adf1766d94efda836e052f8466fc81d0"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-29",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-29-enforce-mutual-exclusivity-between-overlay-canvases-and-navi",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-29"
     },
     {
@@ -69,7 +139,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-28",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-28-query-system-decoder-tables-rather-than-inferring-codec-abse",
+      "topics": [
+        "windows-desktop"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-28-query-system-decoder-tables-rather-than-inferring-codec-abse",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-28"
     },
     {
@@ -96,7 +169,11 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-28",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-28-split-longitude-bounding-predicates-in-sql-when-query-geomet",
+      "topics": [
+        "maps-routes",
+        "data-privacy"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-28-split-longitude-bounding-predicates-in-sql-when-query-geomet",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-28"
     },
     {
@@ -122,7 +199,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-28",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-28-guard-persistence-routines-against-uninitialized-lazy-ui-con",
+      "topics": [
+        "windows-desktop"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-28-guard-persistence-routines-against-uninitialized-lazy-ui-con",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-28"
     },
     {
@@ -148,7 +228,11 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-27",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-27-normalize-hypergraph-clique-projections-by-event-size-to-pre",
+      "topics": [
+        "data-privacy",
+        "research-evidence"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-27-normalize-hypergraph-clique-projections-by-event-size-to-pre",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-27"
     },
     {
@@ -173,7 +257,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-27",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-27-pin-active-track-pointers-and-preserve-back-stacks-during-pl",
+      "topics": [
+        "data-privacy"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-27-pin-active-track-pointers-and-preserve-back-stacks-during-pl",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-27"
     },
     {
@@ -198,7 +285,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-26",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-26-preserve-legacy-state-tables-during-architectural-model-migr",
+      "topics": [
+        "data-privacy"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-26-preserve-legacy-state-tables-during-architectural-model-migr",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-26"
     },
     {
@@ -223,7 +313,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-26",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-26-sanitize-and-re-encode-user-uploaded-images-client-side-to-s",
+      "topics": [
+        "data-privacy"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-26-sanitize-and-re-encode-user-uploaded-images-client-side-to-s",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-26"
     },
     {
@@ -250,7 +343,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-25",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-25-pool-wpd-device-handles-to-prevent-background-thread-leaks",
+      "topics": [
+        "windows-desktop"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-25-pool-wpd-device-handles-to-prevent-background-thread-leaks",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-25"
     },
     {
@@ -277,7 +373,11 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-25",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met",
+      "topics": [
+        "windows-desktop",
+        "data-privacy"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-25"
     },
     {
@@ -303,7 +403,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-24",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-24-enforce-coordinate-uniqueness-across-gazetteer-entities-to-p",
+      "topics": [
+        "maps-routes"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-24-enforce-coordinate-uniqueness-across-gazetteer-entities-to-p",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-24"
     },
     {
@@ -329,7 +432,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-24",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-24-normalize-shorthand-reference-ranges-before-parsing-tokenize",
+      "topics": [
+        "research-evidence"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-24-normalize-shorthand-reference-ranges-before-parsing-tokenize",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-24"
     },
     {
@@ -356,7 +462,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-23",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-23-use-kestrel-instead-of-httplistener-for-unprivileged-local-s",
+      "topics": [
+        "windows-desktop"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-23-use-kestrel-instead-of-httplistener-for-unprivileged-local-s",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-23"
     },
     {
@@ -382,7 +491,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-23",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-23-probe-backup-directories-with-temporary-files-to-detect-cont",
+      "topics": [
+        "windows-desktop"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-23-probe-backup-directories-with-temporary-files-to-detect-cont",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-23"
     },
     {
@@ -408,7 +520,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-23",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-23-target-action-specific-automation-types-instead-of-generic-n",
+      "topics": [
+        "windows-desktop"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-23-target-action-specific-automation-types-instead-of-generic-n",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-23"
     },
     {
@@ -434,7 +549,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-23",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-23-do-not-rely-on-routed-events-from-collapsed-winui-controls-f",
+      "topics": [
+        "windows-desktop"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-23-do-not-rely-on-routed-events-from-collapsed-winui-controls-f",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-23"
     },
     {
@@ -460,7 +578,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-22",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-22-use-frame-locked-stepping-and-paused-mediarecorders-for-dete",
+      "topics": [
+        "maps-routes"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-22-use-frame-locked-stepping-and-paused-mediarecorders-for-dete",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-22"
     },
     {
@@ -486,7 +607,11 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-22",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w",
+      "topics": [
+        "maps-routes",
+        "data-privacy"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-22"
     },
     {
@@ -513,7 +638,11 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-22",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-22-print-descending-chunk-breakdowns-when-ci-bundle-budgets-fai",
+      "topics": [
+        "nextjs-react",
+        "automation"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-22-print-descending-chunk-breakdowns-when-ci-bundle-budgets-fai",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-22"
     },
     {
@@ -538,7 +667,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-19",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-19-declare-next-js-route-segment-configs-locally-instead-of-re-",
+      "topics": [
+        "nextjs-react"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-19-declare-next-js-route-segment-configs-locally-instead-of-re-",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-19"
     },
     {
@@ -564,7 +696,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-19",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-19-use-usesyncexternalstore-instead-of-setstate-in-useeffect-fo",
+      "topics": [
+        "nextjs-react"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-19-use-usesyncexternalstore-instead-of-setstate-in-useeffect-fo",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-19"
     },
     {
@@ -589,7 +724,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-19",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-19-batch-derivative-ui-state-resets-in-user-event-handlers-inst",
+      "topics": [
+        "nextjs-react"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-19-batch-derivative-ui-state-resets-in-user-event-handlers-inst",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-19"
     },
     {
@@ -615,7 +753,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-17",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-17-enforce-a-weakest-status-rule-when-clustering-duplicate-time",
+      "topics": [
+        "research-evidence"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-17-enforce-a-weakest-status-rule-when-clustering-duplicate-time",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-17"
     },
     {
@@ -641,7 +782,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-17",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-17-parse-invariant-numeric-tokens-when-legacy-fonts-corrupt-non",
+      "topics": [
+        "research-evidence"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-17-parse-invariant-numeric-tokens-when-legacy-fonts-corrupt-non",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-17"
     },
     {
@@ -668,7 +812,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-17",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-17-deduplicate-identical-source-urls-across-agent-packages-befo",
+      "topics": [
+        "research-evidence"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-17-deduplicate-identical-source-urls-across-agent-packages-befo",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-17"
     },
     {
@@ -694,7 +841,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-15",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-15-keep-validation-libraries-like-zod-out-of-client-side-compon",
+      "topics": [
+        "nextjs-react"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-15-keep-validation-libraries-like-zod-out-of-client-side-compon",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-15"
     },
     {
@@ -720,7 +870,11 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-15",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-15-self-host-variable-web-fonts-to-make-scheduled-ci-builds-off",
+      "topics": [
+        "nextjs-react",
+        "automation"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-15-self-host-variable-web-fonts-to-make-scheduled-ci-builds-off",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-15"
     },
     {
@@ -746,7 +900,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-15",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-15-normalise-multi-category-questionnaire-scoring-against-achie",
+      "topics": [
+        "data-privacy"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-15-normalise-multi-category-questionnaire-scoring-against-achie",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-15"
     },
     {
@@ -772,7 +929,11 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-15",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-15-interpolate-boundary-points-during-privacy-trims-on-sparse-r",
+      "topics": [
+        "maps-routes",
+        "data-privacy"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-15-interpolate-boundary-points-during-privacy-trims-on-sparse-r",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-15"
     },
     {
@@ -798,7 +959,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-14",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-14-consume-keyup-after-firing-d-pad-long-press-actions-in-andro",
+      "topics": [
+        "android-tv"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-14-consume-keyup-after-firing-d-pad-long-press-actions-in-andro",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-14"
     },
     {
@@ -823,7 +987,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-14",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-14-scope-flag-keep-screen-on-to-playback-composables-with-dispo",
+      "topics": [
+        "android-tv"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-14-scope-flag-keep-screen-on-to-playback-composables-with-dispo",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-14"
     },
     {
@@ -848,7 +1015,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-14",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-14-redirect-focus-group-entry-to-the-active-navigation-item-usi",
+      "topics": [
+        "android-tv"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-14-redirect-focus-group-entry-to-the-active-navigation-item-usi",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-14"
     },
     {
@@ -874,7 +1044,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-13",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-13-configure-robolectric-sqlitemode-native-for-multi-threaded-s",
+      "topics": [
+        "android-tv"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-13-configure-robolectric-sqlitemode-native-for-multi-threaded-s",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-13"
     },
     {
@@ -901,7 +1074,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-13",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-13-use-container-scoped-entity-identifiers-for-tv-focus-keys-in",
+      "topics": [
+        "android-tv"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-13-use-container-scoped-entity-identifiers-for-tv-focus-keys-in",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-13"
     },
     {
@@ -927,7 +1103,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-13",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-13-composite-translucent-foreground-colors-over-target-surfaces",
+      "topics": [
+        "android-tv"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-13-composite-translucent-foreground-colors-over-target-surfaces",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-13"
     },
     {
@@ -954,7 +1133,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-13",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-13-enable-savestate-and-restorestate-on-top-level-tv-navigation",
+      "topics": [
+        "android-tv"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-13-enable-savestate-and-restorestate-on-top-level-tv-navigation",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-13"
     },
     {
@@ -979,7 +1161,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-10",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-10-treat-multi-outlet-press-coverage-of-a-single-press-event-as",
+      "topics": [
+        "research-evidence"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-10-treat-multi-outlet-press-coverage-of-a-single-press-event-as",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-10"
     },
     {
@@ -1007,7 +1192,11 @@
       ],
       "seen": 2,
       "lastSeen": "2026-12-24",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-10-enforce-automated-citation-integrity-checks-during-report-as",
+      "topics": [
+        "research-evidence",
+        "automation"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-10-enforce-automated-citation-integrity-checks-during-report-as",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-10"
     },
     {
@@ -1035,7 +1224,11 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-08",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-08-isolate-agent-evidence-streams-into-structured-sqlite-databa",
+      "topics": [
+        "research-evidence",
+        "data-privacy"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-08-isolate-agent-evidence-streams-into-structured-sqlite-databa",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-08"
     },
     {
@@ -1062,7 +1255,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-08",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-08-maintain-explicit-distinction-between-primary-documents-inst",
+      "topics": [
+        "research-evidence"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-08-maintain-explicit-distinction-between-primary-documents-inst",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-08"
     },
     {
@@ -1088,7 +1284,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-04",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-04-use-pushedat-instead-of-updatedat-when-measuring-github-repo",
+      "topics": [
+        "automation"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-04-use-pushedat-instead-of-updatedat-when-measuring-github-repo",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-04"
     },
     {
@@ -1114,7 +1313,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-04",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-04-verify-public-demo-urls-with-curl-to-catch-auth-redirects-on",
+      "topics": [
+        "automation"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-04-verify-public-demo-urls-with-curl-to-catch-auth-redirects-on",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-04"
     },
     {
@@ -1140,7 +1342,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-02",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-02-sanitize-llm-generated-markdown-link-syntax-before-publishin",
+      "topics": [
+        "automation"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-02-sanitize-llm-generated-markdown-link-syntax-before-publishin",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-02"
     },
     {
@@ -1166,7 +1371,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-02",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-02-preserve-existing-entry-numbers-when-updating-generated-post",
+      "topics": [
+        "automation"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-02-preserve-existing-entry-numbers-when-updating-generated-post",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-02"
     },
     {
@@ -1191,7 +1399,10 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-01",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-01-dynamically-discover-api-models-instead-of-hardcoding-aliase",
+      "topics": [
+        "automation"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-01-dynamically-discover-api-models-instead-of-hardcoding-aliase",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-01"
     },
     {
@@ -1217,7 +1428,10 @@
       ],
       "seen": 2,
       "lastSeen": "2026-12-29",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-01-strip-timestamps-from-json-data-before-checking-git-diffs-in",
+      "topics": [
+        "automation"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-01-strip-timestamps-from-json-data-before-checking-git-diffs-in",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-01"
     },
     {
@@ -1243,7 +1457,10 @@
       ],
       "seen": 2,
       "lastSeen": "2026-12-14",
-      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-01-exclude-urls-and-kebab-case-slugs-from-secret-scanning-patte",
+      "topics": [
+        "automation"
+      ],
+      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-01-exclude-urls-and-kebab-case-slugs-from-secret-scanning-patte",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-01"
     }
   ]

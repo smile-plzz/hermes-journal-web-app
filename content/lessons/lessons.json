@@ -1130,6 +1130,65 @@
       "https://github.com/smile-plzz/research-journal-web-app/commit/048929ee80a7f3010f1d391b1598fd6bcc890ec1"
     ],
     "seen": 1,
+    "lastSeen": "2026-12-29",
+    "retired": {
+      "date": "2026-12-29",
+      "reason": "The commit is an automated daily catalog sync updating release numbers and byte counts rather than an actionable implementation of artifact size budgeting or regression alerts."
+    }
+  },
+  {
+    "id": "2026-12-29-validate-llm-generated-documentation-against-source-diffs-to",
+    "date": "2026-12-29",
+    "entrySlug": "2026-12-29",
+    "title": "Validate LLM-generated documentation against source diffs to prevent hallucinated citations",
+    "insight": "When language models generate technical case studies or documentation pages, they often fabricate plausible-looking file paths, external links, or code snippets that were not in the change. In Hermes, `scripts/lib/check.mjs` was introduced to verify that all markdown links appear in the source context, all backticked file names exist in the repository tree, and at least 80% of fenced code lines match the exact diff. If the generated output violates these constraints, the page is rejected and the pipeline keeps the concise lesson.",
+    "whyItMatters": "Unverified model outputs pollute knowledge bases with broken URLs, ghost file paths, and fake APIs that confuse human readers and derail subsequent AI coding agents.",
+    "howToApply": "In automated documentation pipelines, extract all markdown links, backticked file tokens, and fenced code blocks from the generated output and assert their membership against the input commit metadata and tree before writing to disk.",
+    "category": "ai-agents",
+    "topics": [
+      "automation"
+    ],
+    "tags": [
+      "ai-agents",
+      "verification",
+      "ci-cd",
+      "markdown"
+    ],
+    "repos": [
+      "smile-plzz/hermes-journal-web-app"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/hermes-journal-web-app/commit/8650e85b0fe3b48c300d594ef3b904e94184bbbf",
+      "https://github.com/smile-plzz/hermes-journal-web-app/commit/e22c0deeefad6453b87b6646e0b165c15883eb73"
+    ],
+    "seen": 1,
+    "lastSeen": "2026-12-29"
+  },
+  {
+    "id": "2026-12-29-enforce-mutual-exclusivity-between-overlay-canvases-and-navi",
+    "date": "2026-12-29",
+    "entrySlug": "2026-12-29",
+    "title": "Enforce mutual exclusivity between overlay canvases and navigation pages to prevent visual stacking",
+    "insight": "In WinUI 3 applications hosting both full-screen canvas views (such as map overlays) and navigation pages (such as settings panels) inside the same window hierarchy, opening one view while the other is visible leads to awkward Z-index collisions. In Luma, opening the map from Settings left the settings container partially visible over the map canvas. Implementing reciprocal teardown calls (`ClosePages()` inside `OpenMapAsync` and `LeaveMap()` inside `OpenPage`) guarantees that only one overlay domain occupies the display tree at a time.",
+    "whyItMatters": "Overlapping interactive surfaces cause visual clipping, occlude essential controls, and create ambiguous pointer hit-testing targets.",
+    "howToApply": "When presenting modal pages alongside dedicated full-bleed canvas overlays, invoke explicit teardown methods on opposing surfaces prior to setting container visibility and starting entrance animations.",
+    "category": "ui-ux",
+    "topics": [
+      "windows-desktop"
+    ],
+    "tags": [
+      "winui3",
+      "csharp",
+      "ui-ux",
+      "navigation"
+    ],
+    "repos": [
+      "smile-plzz/Luma-windows-software"
+    ],
+    "evidence": [
+      "https://github.com/smile-plzz/Luma-windows-software/commit/c6f73d85adf1766d94efda836e052f8466fc81d0"
+    ],
+    "seen": 1,
     "lastSeen": "2026-12-29"
   }
 ]
