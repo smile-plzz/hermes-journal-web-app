@@ -14,10 +14,10 @@ on:
         description: Run the real model but publish nothing; the result is attached to the run
         type: boolean
         default: false
-      study_old:
-        description: Preview only. Write no post; study 3 old lessons as samples
-        type: boolean
-        default: false
+      study_ids:
+        description: Preview only. Write no post; study these lessons (ids separated by commas)
+        type: string
+        default: ''
       since:
         description: Preview only. Review commits from this time (ISO), instead of since the last run
         type: string
@@ -41,7 +41,7 @@ env:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -82,7 +82,7 @@ jobs:
 
       # Writes or updates the day's post, then redoes the oldest post Flash-Lite wrote.
       - name: Review changes and write the post
-        if: env.PUBLISH == 'true' || !inputs.study_old
+        if: env.PUBLISH == 'true' || !inputs.study_ids
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -98,10 +98,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LEARNING_MODEL: ${{ vars.LEARNING_MODEL }}
-          STUDY_OLD: ${{ inputs.study_old }}
+          STUDY_IDS: ${{ inputs.study_ids }}
         run: |
           flags=()
-          if [ "$PUBLISH" != "true" ] && [ "$STUDY_OLD" = "true" ]; then flags+=(--from 2026-01-01 --count 4); fi
+          if [ "$PUBLISH" != "true" ] && [ -n "$STUDY_IDS" ]; then flags+=(--ids "$STUDY_IDS"); fi
           node scripts/study-lessons.mjs "${flags[@]}"
 
       # Topic guides and project briefs, with whatever requests are left.

@@ -10,7 +10,7 @@
  * left alone; move that date back to have old lessons studied too.
  *
  * Usage:
- *   node scripts/study-lessons.mjs [--count 3] [--from YYYY-MM-DD]
+ *   node scripts/study-lessons.mjs [--count 3] [--ids id,id]
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -26,7 +26,8 @@ import { TOPICS, TOPIC_SLUGS, topicsOf } from '../lib/topics.mjs'
 const argv = process.argv.slice(2)
 const opt = (f, d) => (argv.indexOf(f) >= 0 ? argv[argv.indexOf(f) + 1] : d)
 const count = Number(opt('--count', 3))
-const from = opt('--from', loadState().studyFrom ?? '2026-12-30')
+const ids = opt('--ids', '').split(',').filter(Boolean)
+const from = loadState().studyFrom ?? '2026-12-30'
 
 const MAX_COMMITS = 3
 const MAX_DIFF_CHARS = 150_000
@@ -59,6 +60,7 @@ const system = `You are Hermes, writing the full version of one lesson for a pub
 - If the short lesson claims something the material does not support, correct it.`
 
 function pickLessons(lessons) {
+  if (ids.length) return lessons.filter(l => ids.includes(l.id))
   return lessons
     .filter(l => !l.retired && l.date >= from && l.evidence.length)
     .filter(l => (l.studyTries ?? 0) < MAX_TRIES)

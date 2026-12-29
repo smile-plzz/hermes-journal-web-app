@@ -18,10 +18,10 @@ test('late-night work belongs to the evening it started in', () => {
 })
 
 test('an updated post keeps what was already reported', () => {
-  const before = 'Lead.\n\nFixed [a](https://x.test/a).\n\nAlso [b](https://x.test/b).'
-  assert.equal(keepPublished(before, 'New [a](https://x.test/a) and [b](https://x.test/b).'), 'New [a](https://x.test/a) and [b](https://x.test/b).')
-  assert.match(keepPublished(before, 'Only [a](https://x.test/a).'), /## Also today\n\nAlso \[b\]/)
-  assert.doesNotMatch(keepPublished(before.replaceAll('\n', '\r\n'), 'Only [a](https://x.test/a).'), /Lead/)
+  const before = 'Lead on [repo](https://x.test/repo).\n\nFixed [a](https://x.test/commit/a).\n\nAlso [b](https://x.test/commit/b).'
+  assert.equal(keepPublished(before, 'New [a](https://x.test/commit/a) and [b](https://x.test/commit/b).'), 'New [a](https://x.test/commit/a) and [b](https://x.test/commit/b).')
+  assert.match(keepPublished(before, 'Only [a](https://x.test/commit/a).'), /## Also today\n\nAlso \[b\]/)
+  assert.doesNotMatch(keepPublished(before.replaceAll('\n', '\r\n'), 'Only [a](https://x.test/commit/a).'), /Lead/)
   assert.equal(keepPublished('', 'New.'), 'New.')
 })
 

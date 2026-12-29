@@ -49,7 +49,7 @@ export function rankGemini(models) {
 let geminiModels
 async function askGemini({ system, user, schema, patient }) {
   const { GoogleGenAI, ApiError } = await import('@google/genai')
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { timeout: 14 * MINUTE } }) // slow answers of 12 minutes happen
   if (!geminiModels) {
     const listed = []
     for await (const m of await ai.models.list()) listed.push(m)
@@ -62,7 +62,7 @@ async function askGemini({ system, user, schema, patient }) {
   // The day's post is worth waiting about half an hour for; the rest can wait for the next run.
   const plan = patient
     ? [[first, 0], [first, 2], [second, 8], [first, 18], ...lite.map(m => [m, 0])]
-    : [[first, 0], [second, 2]]
+    : [[first, 0], [second, 3], [first, 12]]
 
   let lastError
   for (const [model, waitMinutes] of plan) {
