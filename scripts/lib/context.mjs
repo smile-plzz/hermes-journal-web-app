@@ -48,3 +48,14 @@ export function dropDeadPostLinks(markdown, slugs, siteUrl) {
     return m && !slugs.has(m[1]) ? text : link
   })
 }
+
+/**
+ * An update may reword a post but not lose what it reported: paragraphs whose
+ * links are missing from the new version are carried over at the end.
+ */
+export function keepPublished(before, after) {
+  const linksIn = text => [...text.matchAll(/\]\((https?:[^)\s]+)\)/g)].map(m => m[1])
+  const kept = new Set(linksIn(after))
+  const lost = before.split(/\r?\n(?:\r?\n)+/).filter(block => linksIn(block).some(url => !kept.has(url)))
+  return lost.length ? `${after}\n\n## Also today\n\n${lost.join('\n\n')}` : after
+}

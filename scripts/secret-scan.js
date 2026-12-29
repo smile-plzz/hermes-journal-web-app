@@ -17,7 +17,7 @@
 
 const fs = require('fs')
 const path = require('path')
-const { execSync } = require('child_process')
+const { execSync, spawnSync } = require('child_process')
 
 // ── Patterns ────────────────────────────────────────────────────────────
 // Each entry: { name, pattern (RegExp), reason }
@@ -52,6 +52,7 @@ const SECRET_PATTERNS = [
   },
   {
     name: 'GitHub classic PAT (long hex/string)',
+    broad: true,
     pattern: /[A-Za-z0-9_-]{40,}=*/,
     reason: 'Possible GitHub classic token (long alphanumeric string)',
   },
@@ -72,7 +73,8 @@ const SECRET_PATTERNS = [
   },
   {
     name: 'Discord bot token',
-    pattern: /(?:[A-Za-z0-9_-]{24}\.[A-Za-z0-9_-]{64}|M[A-Za-z0-9_-]{24,})/,
+    // user id . timestamp . signature; without the dots, any long name starting with M matched
+    pattern: /[MNO][A-Za-z0-9_-]{23,27}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}/,
     reason: 'Discord bot token',
   },
   {
@@ -82,6 +84,7 @@ const SECRET_PATTERNS = [
   },
   {
     name: 'OAuth access token (generic)',
+    broad: true,
     pattern: /[A-Za-z0-9_-]{40,}=*/,
     reason: 'Possible OAuth access token',
   },
@@ -92,6 +95,7 @@ const SECRET_PATTERNS = [
   },
   {
     name: 'AWS secret access key',
+    broad: true,
     pattern: /(?:[A-Za-z0-9/+=]{40})/,
     reason: 'Possible AWS secret key (40-char base64)',
   },
@@ -140,6 +144,18 @@ function isBenign(value, text, index) {
   return /^https:\/\/github\.com\//.test(token)
 }
 
+// Patterns marked `broad` match on length alone, so commit IDs and long file
+// paths trip them. A value is let through only if it is part of a commit ID or
+// path from the commits just reviewed (.scan-allow.json), or already public in
+// the last commit of this repository.
+const ALLOW_FILE = path.resolve('.scan-allow.json')
+const reviewed = fs.existsSync(ALLOW_FILE) ? JSON.parse(fs.readFileSync(ALLOW_FILE, 'utf-8')) : []
+
+function isKnown(value) {
+  if (reviewed.some(v => v.includes(value))) return true
+  return spawnSync('git', ['grep', '-qF', '-e', value, 'HEAD', '--', 'content']).status === 0
+}
+
 function matchesInText(text, patterns) {
   const results = []
   for (const p of patterns) {
@@ -148,6 +164,7 @@ function matchesInText(text, patterns) {
     while ((m = re.exec(text)) !== null) {
       if (m[0].length === 0) { re.lastIndex++; continue }
       if (isBenign(m[0], text, m.index)) continue
+      if (p.broad && isKnown(m[0])) continue
       // Only report the first real match per pattern to avoid flooding
       results.push({
         name: p.name,
@@ -200,6 +217,7 @@ function scanDiff(diffText) {
 function scanStaged() {
   try {
     const diff = execSync('git diff --staged --unified=5', {
+      maxBuffer: 64 * 1024 * 1024,
       encoding: 'utf-8',
       stdio: ['pipe', 'pipe', 'pipe'],
     })

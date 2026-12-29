@@ -9,7 +9,8 @@
  * Only public repos are read: everything learned here is published publicly.
  *
  * Usage:
- *   node scripts/collect-git-activity.mjs [--owner smile-plzz] [--since ISO] [--out .activity.json]
+ *   node scripts/collect-git-activity.mjs [--owner smile-plzz] [--since ISO] [--until ISO] [--out .activity.json]
+ *   node scripts/collect-git-activity.mjs --redo --out .redo.json   # window of the oldest post marked redo
  *
  * Env:
  *   GITHUB_TOKEN (or GH_TOKEN) — optional for public data, raises rate limits.
@@ -18,7 +19,9 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { lastLearningRun } from './lib/knowledge.mjs'
+import { loadEntries, loadState } from './lib/knowledge.mjs'
+import { dayEnd, journalDay } from './lib/day.mjs'
+import { allowInScan } from './lib/scan-allow.mjs'
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -32,12 +35,27 @@ const owner = args.owner || selfRepo.split('/')[0]
 const outFile = path.resolve(args.out || '.activity.json')
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || ''
 
-// Window: since the last learning entry was generated, else 24h ago.
-// A small overlap is fine because commits are de-duplicated by SHA.
-const until = new Date()
-const since = args.since
-  ? new Date(args.since)
-  : lastLearningRun() ?? new Date(until.getTime() - 24 * 3600 * 1000)
+// Window: from the end of the last run up to now, but never past the end of the
+// journal day it starts in. A run that starts hours late therefore still files
+// work under the right day, and the next run picks up the rest.
+const now = new Date()
+const state = loadState()
+const redo = process.argv.includes('--redo') ? loadEntries().filter(e => e.data.redo).at(-1) : null
+if (process.argv.includes('--redo') && !redo) {
+  console.log('No post to redo')
+  process.exit(0)
+}
+const fixedWindow = redo?.data.window ?? (args.since ? { since: args.since, until: args.until ?? now } : null)
+let since = new Date(fixedWindow?.since ?? state.lastRun ?? now.getTime() - 24 * 3600e3)
+const releasesSince = since // releases on skipped days still get reported
+let until = fixedWindow ? new Date(fixedWindow.until) : now
+
+// Commits can be pushed long after they were made. Look back two days for ones
+// no run has seen, as far as the list of seen commits reaches.
+const seen = new Set(fixedWindow ? [] : (state.seen ?? []).map(s => s.sha))
+const lookback = () => (fixedWindow || !state.seenSince
+  ? since
+  : new Date(Math.min(since, Math.max(since - 48 * 3600e3, new Date(state.seenSince)))))
 
 // Budgets keep the prompt to a sane size. When a diff is cut, the cut is
 // recorded explicitly so the writer knows it saw only part of it.
@@ -60,6 +78,7 @@ async function gh(url) {
   return res.json()
 }
 
+// Repos pushed to since the window opened; every loop below filters by commit date.
 async function listPublicRepos() {
   const repos = []
   for (let page = 1; ; page++) {
@@ -73,6 +92,7 @@ async function listPublicRepos() {
 }
 
 let patchBudget = MAX_PATCH_CHARS_TOTAL
+const knownToScan = []
 
 // Commits that only refresh generated files or lockfiles carry no news.
 const GENERATED_FILE = /(^|\/)(generated\/|package-lock\.json$|yarn\.lock$|pnpm-lock\.yaml$)/i
@@ -80,14 +100,16 @@ const GENERATED_FILE = /(^|\/)(generated\/|package-lock\.json$|yarn\.lock$|pnpm-
 async function releasesInWindow(repo) {
   const list = await gh(`/repos/${repo.full_name}/releases?per_page=20`)
   return list
-    .filter(r => !r.draft && new Date(r.published_at) >= since && new Date(r.published_at) <= until)
+    .filter(r => !r.draft && new Date(r.published_at) >= releasesSince && new Date(r.published_at) <= until)
     .map(r => ({ tag: r.tag_name, name: r.name, url: r.html_url }))
 }
 
 async function collectRepo(repo) {
-  const list = await gh(
-    `/repos/${repo.full_name}/commits?since=${since.toISOString()}&until=${until.toISOString()}&per_page=${MAX_COMMITS_PER_REPO}`,
+  const listed = await gh(
+    `/repos/${repo.full_name}/commits?since=${lookback().toISOString()}&until=${until.toISOString()}&per_page=100`,
   )
+  const unseen = listed.filter(c => !seen.has(c.sha))
+  const list = unseen.slice(0, MAX_COMMITS_PER_REPO)
   const commits = []
   for (const c of list) {
     const msg = c.commit.message
@@ -95,7 +117,11 @@ async function collectRepo(repo) {
     const detail = await gh(`/repos/${repo.full_name}/commits/${c.sha}`)
     const changed = detail.files || []
     if (changed.length && changed.every(f => GENERATED_FILE.test(f.filename))) continue
-    const files = changed.map(f => {
+    knownToScan.push(c.sha, ...changed.map(f => f.filename))
+    const pr = (await gh(`/repos/${repo.full_name}/commits/${c.sha}/pulls`))[0]
+    // A merge repeats the diffs of the commits it brings in.
+    const repeats = c.parents.length > 1 && listed.some(x => x.sha === c.parents[1].sha)
+    const files = repeats ? [] : changed.map(f => {
       const base = { path: f.filename, status: f.status, additions: f.additions, deletions: f.deletions }
       if (SKIP_FILE.test(f.filename) || !f.patch) return { ...base, patch: null, note: 'diff not included (binary, generated or lockfile)' }
       let patch = f.patch
@@ -114,6 +140,8 @@ async function collectRepo(repo) {
       author: c.commit.author?.name,
       date: c.commit.author?.date,
       message: msg,
+      ...(pr ? { pullRequest: { url: pr.html_url, title: pr.title, body: (pr.body || '').slice(0, 3000) } } : {}),
+      ...(repeats ? { note: 'merge commit; its changes are listed under the commits it merged' } : {}),
       stats: detail.stats,
       files,
     })
@@ -126,24 +154,34 @@ async function collectRepo(repo) {
     topics: repo.topics || [],
     isNew: new Date(repo.created_at) >= since,
     releases: await releasesInWindow(repo),
-    truncatedCommitList: list.length >= MAX_COMMITS_PER_REPO,
+    truncatedCommitList: unseen.length > MAX_COMMITS_PER_REPO,
     commits,
   }
 }
 
 const repos = await listPublicRepos()
-const activity = []
-for (const r of repos) {
-  const a = await collectRepo(r)
-  if (a.commits.length || a.releases.length) activity.push(a)
+let activity = []
+// Skip over days without commits until one has some, or until now.
+for (;;) {
+  if (!fixedWindow) until = new Date(Math.min(now, dayEnd(since)))
+  activity = []
+  for (const r of repos) {
+    const a = await collectRepo(r)
+    if (a.commits.length || a.releases.length) activity.push(a)
+  }
+  if (fixedWindow || activity.some(a => a.commits.length) || until >= now) break
+  since = until
 }
+allowInScan(knownToScan)
 
 const result = {
   owner,
+  day: redo?.slug ?? journalDay(since),
+  ...(redo ? { redo: true } : {}),
   window: { since: since.toISOString(), until: until.toISOString() },
   repoCount: activity.length,
   commitCount: activity.reduce((n, a) => n + a.commits.length, 0),
   repos: activity,
 }
 fs.writeFileSync(outFile, JSON.stringify(result, null, 2))
-console.log(`Collected ${result.commitCount} commits across ${result.repoCount} public repos (${result.window.since} → ${result.window.until})`)
+console.log(`${result.day}: collected ${result.commitCount} commits across ${result.repoCount} public repos (${result.window.since} → ${result.window.until})`)

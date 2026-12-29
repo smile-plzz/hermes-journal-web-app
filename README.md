@@ -35,15 +35,18 @@ The journal is not:
 
 ## How Daily Entries Are Generated (learning hub)
 
-Every day at 21:00 UTC, `.github/workflows/daily-journal.yml` runs:
+Twice a day, at 03:17 and 15:17 Dhaka time, `.github/workflows/daily-journal.yml` runs. GitHub often starts it hours late, so work is filed by commit time: a journal day runs from 3 am to 3 am, and each day has one post that later runs update.
 
-1. **Collect** — `scripts/collect-git-activity.mjs` lists every commit pushed to the owner's **public** GitHub repos since the last post, with diffs (lockfiles and binaries skipped, very long diffs cut and marked as cut). Private repos are never read, because everything here is published.
-2. **Learn** — `scripts/write-learning-entry.mjs` sends that activity, the recent history of each project touched (earlier posts, their open questions and lessons) and the known lessons to Gemini (the newest Pro, then Flash; never Flash-Lite) or Claude (`claude-opus-5-5`). It writes one thread per project (previously, today, still open) and 1–6 durable lessons. A lesson that repeats an earlier one reinforces it. Commits that only refresh generated files or lockfiles are ignored; no commits means no post. Releases and newly published repos mark the post as a milestone.
+1. **Collect** — `scripts/collect-git-activity.mjs` lists the commits pushed to the owner's **public** GitHub repos since the last run, up to the end of one journal day, with diffs and pull request text (lockfiles and binaries skipped, very long diffs cut and marked as cut). Commits pushed up to two days late are still picked up. Private repos are never read, because everything here is published.
+2. **Learn** — `scripts/write-learning-entry.mjs` sends that activity, the recent history of each project touched (earlier posts, their open questions and lessons) and the known lessons to the newest Gemini Flash model. It writes one thread per project (previously, today, still open) and 1–6 durable lessons. A lesson that repeats an earlier one reinforces it. Commits that only refresh generated files or lockfiles are ignored; no commits means no post. Releases and newly published repos mark the post as a milestone. An update keeps every link the post already had.
+   If Flash stays unavailable for about half an hour, Flash-Lite writes the post and marks it `redo: true`; a later run rewrites it with Flash.
 3. **Build knowledge outputs** — `scripts/lib/knowledge.mjs` regenerates `LESSONS.md`, `public/lessons.json`, `public/llms.txt`, `public/llms-full.txt` and `public/feed.xml`.
-4. **Validate and secret-scan** — the post is validated, then every staged line is scanned for credentials before commit.
+4. **Validate and secret-scan** — the post is validated, then every staged line is scanned for credentials before commit. Long file paths and commit IDs pass only if they come from the commits just reviewed or are already published here.
 5. **Publish** — commit and push with the built-in `GITHUB_TOKEN`; Vercel deploys.
 
-Setup: add a `GEMINI_API_KEY` repository secret (Settings → Secrets and variables → Actions). Gemini is used when that secret exists; otherwise `ANTHROPIC_API_KEY` is used. Optional: a `LEARNING_MODEL` repository variable to pick a specific model, and `SITE_URL` env if the domain changes.
+Setup: add a `GEMINI_API_KEY` repository secret (Settings → Secrets and variables → Actions). Gemini is used when that secret exists; otherwise `ANTHROPIC_API_KEY` is used. Each run makes at most 8 model requests, retries included, to fit the free tier. Optional: a `LEARNING_MODEL` repository variable to pick a specific model, and `SITE_URL` env if the domain changes.
+
+To try a change on the real model without publishing, run the workflow with `preview` ticked, or from any branch other than `main`. The result is attached to the run.
 
 Local commands:
 

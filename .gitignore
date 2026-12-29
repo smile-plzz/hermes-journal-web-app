@@ -42,3 +42,6 @@ next-env.d.ts
 
 .vercel
 .activity.json
+.redo.json
+.scan-allow.json
+.model-usage.json
