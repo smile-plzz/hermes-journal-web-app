@@ -17,12 +17,16 @@ export interface Lesson {
   evidence: string[]
   seen?: number
   lastSeen?: string
+  topics?: string[]
+  related?: string[]
+  studied?: { date: string; model: string }
+  retired?: { date: string; reason: string }
 }
 
 export function getAllLessons(): Lesson[] {
   if (!fs.existsSync(LESSONS_FILE)) return []
   const lessons: Lesson[] = JSON.parse(fs.readFileSync(LESSONS_FILE, 'utf-8'))
-  return lessons.sort((a, b) => (b.lastSeen ?? b.date).localeCompare(a.lastSeen ?? a.date))
+  return lessons.filter(l => !l.retired).sort((a, b) => (b.lastSeen ?? b.date).localeCompare(a.lastSeen ?? a.date))
 }
 
 export function getLessonsByIds(ids: string[]): Lesson[] {

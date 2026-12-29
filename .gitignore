@@ -45,3 +45,4 @@ next-env.d.ts
 .redo.json
 .scan-allow.json
 .model-usage.json
+.page-to-scan.md

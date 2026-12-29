@@ -21,6 +21,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { loadEntries, loadState } from './lib/knowledge.mjs'
 import { dayEnd, journalDay } from './lib/day.mjs'
+import { gh } from './lib/github.mjs'
 import { allowInScan } from './lib/scan-allow.mjs'
 
 const args = Object.fromEntries(
@@ -33,7 +34,6 @@ const args = Object.fromEntries(
 const selfRepo = process.env.GITHUB_REPOSITORY || 'smile-plzz/hermes-journal-web-app'
 const owner = args.owner || selfRepo.split('/')[0]
 const outFile = path.resolve(args.out || '.activity.json')
-const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || ''
 
 // Window: from the end of the last run up to now, but never past the end of the
 // journal day it starts in. A run that starts hours late therefore still files
@@ -63,20 +63,6 @@ const MAX_COMMITS_PER_REPO = 40
 const MAX_PATCH_CHARS_PER_FILE = 6000
 const MAX_PATCH_CHARS_TOTAL = 350_000
 const SKIP_FILE = /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|.*\.min\.(js|css)|.*\.map)$|\.(png|jpe?g|gif|webp|ico|pdf|zip|mp4|mp3|woff2?|ttf|apk|exe|dll)$/i
-
-async function gh(url) {
-  const res = await fetch(url.startsWith('http') ? url : `https://api.github.com${url}`, {
-    headers: {
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      'User-Agent': 'hermes-journal-learning-hub',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-  })
-  if (res.status === 409) return [] // empty repository
-  if (!res.ok) throw new Error(`GitHub ${res.status} for ${url}: ${await res.text()}`)
-  return res.json()
-}
 
 // Repos pushed to since the window opened; every loop below filters by commit date.
 async function listPublicRepos() {

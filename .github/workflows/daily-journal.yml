@@ -14,6 +14,10 @@ on:
         description: Run the real model but publish nothing; the result is attached to the run
         type: boolean
         default: false
+      study_ids:
+        description: Preview only. Write no post; study these lessons (ids separated by commas)
+        type: string
+        default: ''
       since:
         description: Preview only. Review commits from this time (ISO), instead of since the last run
         type: string
@@ -78,6 +82,7 @@ jobs:
 
       # Writes or updates the day's post, then redoes the oldest post Flash-Lite wrote.
       - name: Review changes and write the post
+        if: env.PUBLISH == 'true' || !inputs.study_ids
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -85,6 +90,19 @@ jobs:
         run: |
           node scripts/write-learning-entry.mjs --activity .activity.json
           node scripts/write-learning-entry.mjs --activity .redo.json
+
+      # Rewrites a few short lessons as full pages, from the complete change.
+      - name: Study lessons in depth
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LEARNING_MODEL: ${{ vars.LEARNING_MODEL }}
+          STUDY_IDS: ${{ inputs.study_ids }}
+        run: |
+          flags=()
+          if [ "$PUBLISH" != "true" ] && [ -n "$STUDY_IDS" ]; then flags+=(--ids "$STUDY_IDS"); fi
+          node scripts/study-lessons.mjs "${flags[@]}"
 
       - name: Validate, stage and secret-scan
         run: |
