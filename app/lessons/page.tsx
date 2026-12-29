@@ -1,3 +1,4 @@
+import SiteNav from '../../components/SiteNav'
 import { getAllLessons, type Lesson } from '../../lib/lessons'
 
 export const metadata = {
@@ -18,8 +19,9 @@ export default function LessonsPage() {
           What daily commit reviews have taught us, kept as a knowledge base for people and AI agents.
         </p>
         <p style={{ fontSize: 13, color: '#999' }}>
-          <a href="/">← Journal</a> · <a href="/lessons.json">lessons.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a>
+          <a href="/lessons.json">lessons.json</a> · <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a>
         </p>
+        <SiteNav />
         {categories.length > 0 && (
           <nav className="nav" style={{ flexWrap: 'wrap' }}>
             {categories.map(c => <a key={c} href={`#${c}`}>{c}</a>)}

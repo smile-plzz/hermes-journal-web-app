@@ -74,6 +74,16 @@ async function listPublicRepos() {
 
 let patchBudget = MAX_PATCH_CHARS_TOTAL
 
+// Commits that only refresh generated files or lockfiles carry no news.
+const GENERATED_FILE = /(^|\/)(generated\/|package-lock\.json$|yarn\.lock$|pnpm-lock\.yaml$)/i
+
+async function releasesInWindow(repo) {
+  const list = await gh(`/repos/${repo.full_name}/releases?per_page=20`)
+  return list
+    .filter(r => !r.draft && new Date(r.published_at) >= since && new Date(r.published_at) <= until)
+    .map(r => ({ tag: r.tag_name, name: r.name, url: r.html_url }))
+}
+
 async function collectRepo(repo) {
   const list = await gh(
     `/repos/${repo.full_name}/commits?since=${since.toISOString()}&until=${until.toISOString()}&per_page=${MAX_COMMITS_PER_REPO}`,
@@ -83,7 +93,9 @@ async function collectRepo(repo) {
     const msg = c.commit.message
     if (repo.full_name === selfRepo && /^journal: |^learn: /.test(msg)) continue // our own output
     const detail = await gh(`/repos/${repo.full_name}/commits/${c.sha}`)
-    const files = (detail.files || []).map(f => {
+    const changed = detail.files || []
+    if (changed.length && changed.every(f => GENERATED_FILE.test(f.filename))) continue
+    const files = changed.map(f => {
       const base = { path: f.filename, status: f.status, additions: f.additions, deletions: f.deletions }
       if (SKIP_FILE.test(f.filename) || !f.patch) return { ...base, patch: null, note: 'diff not included (binary, generated or lockfile)' }
       let patch = f.patch
@@ -112,6 +124,8 @@ async function collectRepo(repo) {
     description: repo.description,
     language: repo.language,
     topics: repo.topics || [],
+    isNew: new Date(repo.created_at) >= since,
+    releases: await releasesInWindow(repo),
     truncatedCommitList: list.length >= MAX_COMMITS_PER_REPO,
     commits,
   }
@@ -121,7 +135,7 @@ const repos = await listPublicRepos()
 const activity = []
 for (const r of repos) {
   const a = await collectRepo(r)
-  if (a.commits.length) activity.push(a)
+  if (a.commits.length || a.releases.length) activity.push(a)
 }
 
 const result = {

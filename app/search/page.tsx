@@ -1,6 +1,7 @@
 'use client'
 import React, { useState, useEffect } from 'react'
-import { JournalEntry } from '../../lib/journal'
+import SiteNav from '../../components/SiteNav'
+import type { JournalEntry } from '../../lib/journal'
 
 export default function SearchPage() {
   return (
@@ -11,7 +12,7 @@ export default function SearchPage() {
         <p className="subtitle" style={{ marginBottom: 20 }}>
           Find entries by date, keyword, project, or topic.
         </p>
-        <a href="/" style={{ fontSize: 13, color: '#999' }}>← Back to journal</a>
+        <SiteNav />
       </header>
 
       <SearchFormAndResults />
@@ -79,7 +80,7 @@ function SearchFormAndResults() {
                 className="search-result-entry"
               >
                 <div className="search-result-date">
-                  {new Date(entry.date).toLocaleDateString('en-US', {
+                  {new Date(`${entry.date}T00:00:00`).toLocaleDateString('en-US', {
                     month: 'short', day: 'numeric', year: 'numeric',
                   })}
                   {' · '}

@@ -2,8 +2,10 @@ import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
 import { Marked } from 'marked'
+import { projectsOf } from './projects.mjs'
 
 const CONTENT_DIR = path.join(process.cwd(), 'content', 'journal')
+const MILESTONES_FILE = path.join(process.cwd(), 'content', 'milestones.json')
 const marked = new Marked()
 
 export interface JournalEntry {
@@ -14,156 +16,83 @@ export interface JournalEntry {
   summary: string
   tags: string[]
   projects: string[]
+  releases: string[]
+  milestone: boolean
+  lessonIds: string[]
   content: string
-  frontmatter: Record<string, unknown>
   html: string
 }
 
-export interface EntryListItem {
-  slug: string
-  date: string
-  entryNumber: number
-  title: string
-  summary: string
+export interface Project {
+  name: string
+  /** Oldest first: a project reads as a story. */
+  entries: JournalEntry[]
 }
 
-export function dateFromSlug(slug: string): Date {
-  const [y, m, d] = slug.split('-').map(Number)
-  return new Date(y, m - 1, d)
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : [])
+
+/** Releases of past posts, backfilled by scripts/backfill-milestones.mjs. */
+function backfilledReleases(): Record<string, string[]> {
+  return fs.existsSync(MILESTONES_FILE) ? JSON.parse(fs.readFileSync(MILESTONES_FILE, 'utf-8')) : {}
 }
 
+/** Newest first. */
 export function getAllEntriesSync(): JournalEntry[] {
   const results: JournalEntry[] = []
-
   if (!fs.existsSync(CONTENT_DIR)) return results
+  const backfilled = backfilledReleases()
 
-  const years = fs.readdirSync(CONTENT_DIR, { withFileTypes: true })
-    .filter(d => d.isDirectory())
-    .map(d => d.name)
-    .sort()
+  const dirs = (dir: string) =>
+    fs.readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => path.join(dir, d.name))
 
-  for (const year of years) {
-    const yearDir = path.join(CONTENT_DIR, year)
-    const months = fs.readdirSync(yearDir, { withFileTypes: true })
-      .filter(d => d.isDirectory())
-      .map(d => d.name)
-      .sort()
+  for (const monthDir of dirs(CONTENT_DIR).flatMap(dirs)) {
+    for (const file of fs.readdirSync(monthDir).filter(f => f.endsWith('.md'))) {
+      const slug = file.replace(/\.md$/, '')
+      const { data, content } = matter(fs.readFileSync(path.join(monthDir, file), 'utf-8'))
+      const releases = data.releases ? strings(data.releases) : backfilled[slug] ?? []
 
-    for (const month of months) {
-      const monthDir = path.join(yearDir, month)
-      const files = fs
-        .readdirSync(monthDir)
-        .filter(f => f.endsWith('.md'))
-        .sort()
-
-      for (const file of files) {
-        const slug = file.replace(/\.md$/, '')
-        const filePath = path.join(monthDir, file)
-        const raw = fs.readFileSync(filePath, 'utf-8')
-        const { data, content } = matter(raw)
-
-        results.push({
-          slug,
-          date: slug,
-          entryNumber: data.entryNumber ?? 0,
-          title: data.title ?? '',
-          summary: data.summary ?? '',
-          tags: Array.isArray(data.tags) ? data.tags : [],
-          projects: Array.isArray(data.projects) ? data.projects : [],
-          content,
-          frontmatter: data,
-          html: marked.parse(content) as string,
-        })
-      }
+      results.push({
+        slug,
+        date: slug,
+        entryNumber: data.entryNumber ?? 0,
+        title: data.title ?? '',
+        summary: data.summary ?? '',
+        tags: strings(data.tags),
+        projects: projectsOf(data),
+        releases,
+        milestone: data.milestone === true || releases.length > 0,
+        lessonIds: strings(data.lessons),
+        content,
+        html: marked.parse(content) as string,
+      })
     }
   }
 
-  results.sort((a, b) => dateFromSlug(b.slug).getTime() - dateFromSlug(a.slug).getTime())
-  return results
+  return results.sort((a, b) => b.slug.localeCompare(a.slug))
 }
 
-export function getEntryBySlug(slug: string): JournalEntry | null {
-  const parts = slug.split('-')
-  if (parts.length !== 3) return null
-  const [year, month] = parts
-  const filePath = path.join(CONTENT_DIR, year, month, `${slug}.md`)
-  if (!fs.existsSync(filePath)) return null
-
-  const raw = fs.readFileSync(filePath, 'utf-8')
-  const { data, content } = matter(raw)
-
-  return {
-    slug,
-    date: slug,
-    entryNumber: data.entryNumber ?? 0,
-    title: data.title ?? '',
-    summary: data.summary ?? '',
-    tags: Array.isArray(data.tags) ? data.tags : [],
-    projects: Array.isArray(data.projects) ? data.projects : [],
-    content,
-    frontmatter: data,
-    html: marked.parse(content) as string,
+/** Most recently active first. */
+export function getProjects(): Project[] {
+  const byName = new Map<string, JournalEntry[]>()
+  for (const entry of getAllEntriesSync()) {
+    for (const name of entry.projects) {
+      byName.set(name, [entry, ...(byName.get(name) ?? [])])
+    }
   }
+  const latest = (p: Project) => p.entries[p.entries.length - 1].slug
+  return [...byName]
+    .map(([name, entries]) => ({ name, entries }))
+    .sort((a, b) => latest(b).localeCompare(latest(a)) || b.entries.length - a.entries.length)
 }
 
-export function entryExists(slug: string): boolean {
-  const parts = slug.split('-')
-  if (parts.length !== 3) return false
-  const [year, month] = parts
-  const filePath = path.join(CONTENT_DIR, year, month, `${slug}.md`)
-  return fs.existsSync(filePath)
-}
-
-export function nextEntryNumber(): number {
-  const entries = getAllEntriesSync()
-  if (entries.length === 0) return 1
-  return Math.max(...entries.map(e => e.entryNumber)) + 1
-}
-
-export function getRecentEntries(count = 5): EntryListItem[] {
-  const entries = getAllEntriesSync()
-  return entries.slice(0, count).map(e => ({
-    slug: e.slug,
-    date: e.date,
-    entryNumber: e.entryNumber,
-    title: e.title,
-    summary: e.summary,
-  }))
-}
-
-export function newTodaySlug(): string {
-  const now = new Date()
-  const y = now.getFullYear()
-  const m = String(now.getMonth() + 1).padStart(2, '0')
-  const d = String(now.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
-}
-
-export function newTodayDateString(): string {
-  const now = new Date()
-  const opts: Intl.DateTimeFormatOptions = {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }
-  return now.toLocaleDateString('en-US', opts)
-}
-
-export function getMilestones(): JournalEntry[] {
-  const entries = getAllEntriesSync()
-  return entries.filter(e => e.frontmatter.milestone === true)
+export function formatDate(slug: string, options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' }): string {
+  return new Date(`${slug}T00:00:00`).toLocaleDateString('en-US', options)
 }
 
 export function searchEntries(query: string): JournalEntry[] {
   if (!query.trim()) return []
   const q = query.toLowerCase()
-  return getAllEntriesSync().filter(
-    e =>
-      e.title.toLowerCase().includes(q) ||
-      e.summary.toLowerCase().includes(q) ||
-      e.content.toLowerCase().includes(q) ||
-      e.tags.some(t => t.toLowerCase().includes(q)) ||
-      e.projects.some(t => t.toLowerCase().includes(q)),
+  return getAllEntriesSync().filter(e =>
+    [e.title, e.summary, e.content, ...e.tags, ...e.projects].some(t => t.toLowerCase().includes(q)),
   )
 }
