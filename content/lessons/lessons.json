@@ -386,7 +386,20 @@
       "https://github.com/smile-plzz/NowShowing-Stream-android-app-TV/commit/3bdc2f4d5075fc3a16bb8d42beece8947019a394"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-14"
+    "lastSeen": "2026-12-14",
+    "topics": [
+      "android-tv"
+    ],
+    "related": [
+      "2026-12-13-use-container-scoped-entity-identifiers-for-tv-focus-keys-in",
+      "2026-12-14-redirect-focus-group-entry-to-the-active-navigation-item-usi",
+      "2026-12-13-enable-savestate-and-restorestate-on-top-level-tv-navigation"
+    ],
+    "studied": {
+      "date": "2026-12-29",
+      "model": "gemini-3.8-flash",
+      "evidence": 1
+    }
   },
   {
     "id": "2026-12-14-scope-flag-keep-screen-on-to-playback-composables-with-dispo",
@@ -695,7 +708,21 @@
       "https://github.com/smile-plzz/trek-route-visualizer-web-app/commit/723f52dd5de3e453d0ecc2302f577c173a1e3a1f"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-22"
+    "lastSeen": "2026-12-22",
+    "topics": [
+      "maps-routes"
+    ],
+    "related": [
+      "2026-12-15-interpolate-boundary-points-during-privacy-trims-on-sparse-r",
+      "2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w",
+      "2026-12-24-enforce-coordinate-uniqueness-across-gazetteer-entities-to-p",
+      "2026-12-28-split-longitude-bounding-predicates-in-sql-when-query-geomet"
+    ],
+    "studied": {
+      "date": "2026-12-29",
+      "model": "gemini-3.8-flash",
+      "evidence": 1
+    }
   },
   {
     "id": "2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w",
@@ -1057,7 +1084,21 @@
       "https://github.com/smile-plzz/Luma-windows-software/commit/c5f97f94800652ba1830714cfd6c07e6406c432f"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-28"
+    "lastSeen": "2026-12-28",
+    "topics": [
+      "windows-desktop"
+    ],
+    "related": [
+      "2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met",
+      "2026-12-28-guard-persistence-routines-against-uninitialized-lazy-ui-con",
+      "2026-12-23-probe-backup-directories-with-temporary-files-to-detect-cont",
+      "2026-12-25-pool-wpd-device-handles-to-prevent-background-thread-leaks"
+    ],
+    "studied": {
+      "date": "2026-12-29",
+      "model": "gemini-3.8-flash",
+      "evidence": 2
+    }
   },
   {
     "id": "2026-12-28-split-longitude-bounding-predicates-in-sql-when-query-geomet",
