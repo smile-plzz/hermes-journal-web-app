@@ -25,6 +25,7 @@ import {
 import { dropDeadPostLinks, keepPublished, projectHistory } from './lib/context.mjs'
 import { ask, ModelUnavailable } from './lib/model.mjs'
 import { projectName } from '../lib/projects.mjs'
+import { TOPICS, TOPIC_SLUGS } from '../lib/topics.mjs'
 
 const argv = process.argv.slice(2)
 const flag = f => argv.includes(f)
@@ -59,6 +60,7 @@ const recentPosts = entries
   .join('\n') || '(none yet — this is the first learning post)'
 
 const knownLessons = lessons
+  .filter(l => !l.retired)
   .slice(-300)
   .map(l => `- [${l.id}] (${l.category}) ${l.title}`)
   .join('\n') || '(none yet)'
@@ -87,6 +89,7 @@ const Lesson = z.object({
   whyItMatters: z.string().describe('One sentence: the cost of not knowing this.'),
   howToApply: z.string().describe('One or two sentences of concrete guidance an AI agent or developer can follow next time.'),
   category: z.enum(CATEGORIES),
+  topics: z.array(z.enum(TOPIC_SLUGS)).min(1).describe(`One or two hub topics: ${TOPICS.map(t => `${t.slug} (${t.about})`).join('; ')}`),
   tags: z.array(z.string()).describe('2-5 lowercase tags, e.g. github-actions, nextjs, android, prompt-engineering'),
   repos: z.array(z.string()).describe('Full repo names (owner/name) this lesson came from'),
   evidence: z.array(z.string()).describe('Commit URLs from the activity data that support this lesson'),
@@ -197,7 +200,7 @@ for (const l of out.lessons) {
   const lesson = {
     id, date: today, entrySlug: today,
     title: l.title, insight: l.insight, whyItMatters: l.whyItMatters, howToApply: l.howToApply,
-    category: l.category, tags: l.tags.map(t => t.toLowerCase()), repos: l.repos, evidence: l.evidence,
+    category: l.category, topics: [...new Set(l.topics)], tags: l.tags.map(t => t.toLowerCase()), repos: l.repos, evidence: l.evidence,
     seen: 1, lastSeen: today,
   }
   byId.set(id, lesson)

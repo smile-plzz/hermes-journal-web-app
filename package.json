@@ -8,6 +8,7 @@
     "start": "next start",
     "collect": "node scripts/collect-git-activity.mjs",
     "learn": "node scripts/write-learning-entry.mjs",
+    "study": "node scripts/study-lessons.mjs",
     "knowledge": "node scripts/build-knowledge.mjs",
     "test": "node --test tests/*.test.mjs"
   },

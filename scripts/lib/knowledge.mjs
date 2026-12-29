@@ -18,6 +18,8 @@ import matter from 'gray-matter'
 
 const ROOT = process.cwd()
 export const LESSONS_FILE = path.join(ROOT, 'content', 'lessons', 'lessons.json')
+/** The full version of a lesson, once it has been studied. */
+export const lessonPageFile = id => path.join(ROOT, 'content', 'lessons', 'pages', `${id}.md`)
 export const STATE_FILE = path.join(ROOT, 'content', 'lessons', 'state.json')
 export const JOURNAL_DIR = path.join(ROOT, 'content', 'journal')
 export const SITE_URL = (process.env.SITE_URL || 'https://hermes-journal-gamma.vercel.app').replace(/\/$/, '')
@@ -76,7 +78,7 @@ function lessonMd(l) {
 }
 
 export function buildOutputs() {
-  const lessons = loadLessons().sort((a, b) => b.date.localeCompare(a.date))
+  const lessons = loadLessons().filter(l => !l.retired).sort((a, b) => b.date.localeCompare(a.date))
   const entries = loadEntries().filter(e => e.data.kind === 'learning')
   const generatedAt = new Date().toISOString()
 

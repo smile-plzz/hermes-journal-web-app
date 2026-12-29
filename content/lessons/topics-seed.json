@@ -1,0 +1,152 @@
+{
+  "2026-12-01-dynamically-discover-api-models-instead-of-hardcoding-aliase": [
+    "automation"
+  ],
+  "2026-12-01-strip-timestamps-from-json-data-before-checking-git-diffs-in": [
+    "automation"
+  ],
+  "2026-12-01-exclude-urls-and-kebab-case-slugs-from-secret-scanning-patte": [
+    "automation"
+  ],
+  "2026-12-02-sanitize-llm-generated-markdown-link-syntax-before-publishin": [
+    "automation"
+  ],
+  "2026-12-02-preserve-existing-entry-numbers-when-updating-generated-post": [
+    "automation"
+  ],
+  "2026-12-04-use-pushedat-instead-of-updatedat-when-measuring-github-repo": [
+    "automation"
+  ],
+  "2026-12-04-verify-public-demo-urls-with-curl-to-catch-auth-redirects-on": [
+    "automation"
+  ],
+  "2026-12-08-isolate-agent-evidence-streams-into-structured-sqlite-databa": [
+    "research-evidence",
+    "data-privacy"
+  ],
+  "2026-12-08-maintain-explicit-distinction-between-primary-documents-inst": [
+    "research-evidence"
+  ],
+  "2026-12-10-treat-multi-outlet-press-coverage-of-a-single-press-event-as": [
+    "research-evidence"
+  ],
+  "2026-12-10-enforce-automated-citation-integrity-checks-during-report-as": [
+    "research-evidence",
+    "automation"
+  ],
+  "2026-12-13-configure-robolectric-sqlitemode-native-for-multi-threaded-s": [
+    "android-tv"
+  ],
+  "2026-12-13-use-container-scoped-entity-identifiers-for-tv-focus-keys-in": [
+    "android-tv"
+  ],
+  "2026-12-13-composite-translucent-foreground-colors-over-target-surfaces": [
+    "android-tv"
+  ],
+  "2026-12-13-enable-savestate-and-restorestate-on-top-level-tv-navigation": [
+    "android-tv"
+  ],
+  "2026-12-14-consume-keyup-after-firing-d-pad-long-press-actions-in-andro": [
+    "android-tv"
+  ],
+  "2026-12-14-scope-flag-keep-screen-on-to-playback-composables-with-dispo": [
+    "android-tv"
+  ],
+  "2026-12-14-redirect-focus-group-entry-to-the-active-navigation-item-usi": [
+    "android-tv"
+  ],
+  "2026-12-15-keep-validation-libraries-like-zod-out-of-client-side-compon": [
+    "nextjs-react"
+  ],
+  "2026-12-15-self-host-variable-web-fonts-to-make-scheduled-ci-builds-off": [
+    "nextjs-react",
+    "automation"
+  ],
+  "2026-12-15-normalise-multi-category-questionnaire-scoring-against-achie": [
+    "data-privacy"
+  ],
+  "2026-12-15-interpolate-boundary-points-during-privacy-trims-on-sparse-r": [
+    "maps-routes",
+    "data-privacy"
+  ],
+  "2026-12-17-enforce-a-weakest-status-rule-when-clustering-duplicate-time": [
+    "research-evidence"
+  ],
+  "2026-12-17-parse-invariant-numeric-tokens-when-legacy-fonts-corrupt-non": [
+    "research-evidence"
+  ],
+  "2026-12-17-deduplicate-identical-source-urls-across-agent-packages-befo": [
+    "research-evidence"
+  ],
+  "2026-12-19-declare-next-js-route-segment-configs-locally-instead-of-re-": [
+    "nextjs-react"
+  ],
+  "2026-12-19-use-usesyncexternalstore-instead-of-setstate-in-useeffect-fo": [
+    "nextjs-react"
+  ],
+  "2026-12-19-batch-derivative-ui-state-resets-in-user-event-handlers-inst": [
+    "nextjs-react"
+  ],
+  "2026-12-22-use-frame-locked-stepping-and-paused-mediarecorders-for-dete": [
+    "maps-routes"
+  ],
+  "2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w": [
+    "maps-routes",
+    "data-privacy"
+  ],
+  "2026-12-22-print-descending-chunk-breakdowns-when-ci-bundle-budgets-fai": [
+    "nextjs-react",
+    "automation"
+  ],
+  "2026-12-23-use-kestrel-instead-of-httplistener-for-unprivileged-local-s": [
+    "windows-desktop"
+  ],
+  "2026-12-23-probe-backup-directories-with-temporary-files-to-detect-cont": [
+    "windows-desktop"
+  ],
+  "2026-12-23-target-action-specific-automation-types-instead-of-generic-n": [
+    "windows-desktop"
+  ],
+  "2026-12-23-do-not-rely-on-routed-events-from-collapsed-winui-controls-f": [
+    "windows-desktop"
+  ],
+  "2026-12-24-enforce-coordinate-uniqueness-across-gazetteer-entities-to-p": [
+    "maps-routes"
+  ],
+  "2026-12-24-normalize-shorthand-reference-ranges-before-parsing-tokenize": [
+    "research-evidence"
+  ],
+  "2026-12-25-pool-wpd-device-handles-to-prevent-background-thread-leaks": [
+    "windows-desktop"
+  ],
+  "2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met": [
+    "windows-desktop",
+    "data-privacy"
+  ],
+  "2026-12-26-preserve-legacy-state-tables-during-architectural-model-migr": [
+    "data-privacy"
+  ],
+  "2026-12-26-sanitize-and-re-encode-user-uploaded-images-client-side-to-s": [
+    "data-privacy"
+  ],
+  "2026-12-27-normalize-hypergraph-clique-projections-by-event-size-to-pre": [
+    "data-privacy",
+    "research-evidence"
+  ],
+  "2026-12-27-pin-active-track-pointers-and-preserve-back-stacks-during-pl": [
+    "data-privacy"
+  ],
+  "2026-12-28-query-system-decoder-tables-rather-than-inferring-codec-abse": [
+    "windows-desktop"
+  ],
+  "2026-12-28-split-longitude-bounding-predicates-in-sql-when-query-geomet": [
+    "maps-routes",
+    "data-privacy"
+  ],
+  "2026-12-28-guard-persistence-routines-against-uninitialized-lazy-ui-con": [
+    "windows-desktop"
+  ],
+  "2026-12-29-track-binary-artifact-growth-in-automated-catalog-schemas-to": [
+    "automation"
+  ]
+}

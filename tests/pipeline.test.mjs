@@ -6,6 +6,8 @@ import path from 'node:path'
 import test from 'node:test'
 import { dayEnd, journalDay } from '../scripts/lib/day.mjs'
 import { keepPublished } from '../scripts/lib/context.mjs'
+import { checkPage } from '../scripts/lib/check.mjs'
+import { TOPIC_SLUGS, topicsOf } from '../lib/topics.mjs'
 import { rankGemini } from '../scripts/lib/model.mjs'
 
 test('late-night work belongs to the evening it started in', () => {
@@ -43,4 +45,19 @@ test('secret scan lets reviewed paths and commit IDs through, and nothing else',
   assert.equal(passes(`token ghp_${'aB3'.repeat(12)}`), false)
   assert.equal(passes(`MTk4NjIyNDgzNDcxOTI1MjQ4.${'Cl2FMQ'}.${'aB3dE'.repeat(6)}`), false)
   fs.rmSync(dir, { recursive: true })
+})
+
+test('a page is rejected for made-up links, files or code', () => {
+  const given = { material: 'See https://x.test/pull/1\n+  const limit = map.size\n', files: ['src/app/Map.kt'] }
+  const ok = 'In `app/Map.kt`, [PR](https://x.test/pull/1):\n\n```kotlin\nconst limit = map.size\n```\n'
+  assert.deepEqual(checkPage(ok, given), [])
+  assert.match(checkPage(ok.replace('pull/1', 'pull/2'), given).join(), /Link/)
+  assert.match(checkPage(ok.replace('Map.kt', 'Nope.kt'), given).join(), /File/)
+  assert.match(checkPage(ok.replace('map.size', 'invented()'), given).join(), /Code/)
+  assert.match(checkPage(ok, { ...given, minWords: 300 }).join(), /Too short/)
+})
+
+test('lessons from before topics existed are seeded with ones that do', () => {
+  const seed = JSON.parse(fs.readFileSync('content/lessons/topics-seed.json', 'utf-8'))
+  for (const id of Object.keys(seed)) assert.ok(topicsOf({ id }).length && topicsOf({ id }).every(x => TOPIC_SLUGS.includes(x)), id)
 })
