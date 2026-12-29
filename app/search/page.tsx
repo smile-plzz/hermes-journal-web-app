@@ -1,7 +1,7 @@
 'use client'
 import React, { useState, useEffect } from 'react'
 import SiteNav from '../../components/SiteNav'
-import type { JournalEntry } from '../../lib/journal'
+import type { SearchResult } from '../../lib/search'
 
 export default function SearchPage() {
   return (
@@ -10,7 +10,7 @@ export default function SearchPage() {
         <p className="brand">Hermes</p>
         <h1 className="title" style={{ fontSize: 28 }}>Search</h1>
         <p className="subtitle" style={{ marginBottom: 20 }}>
-          Find entries by date, keyword, project, or topic.
+          Topics, lessons, projects and posts.
         </p>
         <SiteNav />
       </header>
@@ -26,7 +26,7 @@ export default function SearchPage() {
 
 function SearchFormAndResults() {
   const [q, setQ] = useState('')
-  const [results, setResults] = useState<JournalEntry[]>([])
+  const [results, setResults] = useState<SearchResult[]>([])
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
@@ -55,7 +55,7 @@ function SearchFormAndResults() {
             name="q"
             type="search"
             className="search-input"
-            placeholder="Search entries…"
+            placeholder="Search the hub…"
             value={q}
             onChange={e => setQ(e.target.value)}
             style={{ fontSize: 15 }}
@@ -66,28 +66,18 @@ function SearchFormAndResults() {
       <div className="search-results">
         {loading && <p style={{ color: '#999', textAlign: 'center' }}>Searching…</p>}
         {!loading && q && results.length === 0 && (
-          <div className="search-empty">No entries matched "{q}".</div>
+          <div className="search-empty">Nothing matched "{q}".</div>
         )}
         {!loading && results.length > 0 && (
           <div>
             <p style={{ color: '#999', fontSize: 12, marginBottom: 12 }}>
               {results.length} result{results.length !== 1 ? 's' : ''} for "{q}"
             </p>
-            {results.map(entry => (
-              <a
-                key={entry.slug}
-                href={`/entries/${entry.slug}`}
-                className="search-result-entry"
-              >
-                <div className="search-result-date">
-                  {new Date(`${entry.date}T00:00:00`).toLocaleDateString('en-US', {
-                    month: 'short', day: 'numeric', year: 'numeric',
-                  })}
-                  {' · '}
-                  Day {entry.entryNumber}
-                </div>
-                <div className="search-result-title">{entry.title || `Day ${entry.entryNumber}`}</div>
-                <div className="search-result-summary">{entry.summary || 'No summary.'}</div>
+            {results.map(r => (
+              <a key={r.url} href={r.url} className="search-result-entry">
+                <div className="search-result-date">{r.kind}{r.date ? ` · ${r.date}` : ''}</div>
+                <div className="search-result-title">{r.title}</div>
+                <div className="search-result-summary">{r.summary}</div>
               </a>
             ))}
           </div>

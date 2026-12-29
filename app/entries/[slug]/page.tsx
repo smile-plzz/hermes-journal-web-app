@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import SiteNav from '../../../components/SiteNav'
+import LessonCard from '../../../components/LessonCard'
 import { ProjectChips } from '../../../components/EntryCard'
 import { formatDate, getAllEntriesSync } from '../../../lib/journal'
 import { getLessonsByIds } from '../../../lib/lessons'
@@ -78,10 +79,8 @@ export default async function EntryPage({ params }: Props) {
 
       {lessons.length > 0 && (
         <section className="related">
-          <h2 className="section-label">Lessons from this post</h2>
-          <ul className="link-list">
-            {lessons.map(l => <li key={l.id}><Link href={`/lessons#${l.id}`}>{l.title}</Link></li>)}
-          </ul>
+          <h2 className="section-label">What this day taught</h2>
+          {lessons.map(l => <LessonCard key={l.id} lesson={l} />)}
         </section>
       )}
 

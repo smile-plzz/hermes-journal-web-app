@@ -1,7 +1,11 @@
 import fs from 'fs'
 import path from 'path'
+import { Marked } from 'marked'
+import { projectName } from './projects.mjs'
+import { topicsOf } from './topics.mjs'
 
-const LESSONS_FILE = path.join(process.cwd(), 'content', 'lessons', 'lessons.json')
+const DIR = path.join(process.cwd(), 'content', 'lessons')
+const marked = new Marked()
 
 export interface Lesson {
   id: string
@@ -13,23 +17,35 @@ export interface Lesson {
   howToApply: string
   category: string
   tags: string[]
-  repos: string[]
+  topics: string[]
+  projects: string[]
   evidence: string[]
+  related?: string[]
   seen?: number
   lastSeen?: string
-  topics?: string[]
-  related?: string[]
   studied?: { date: string; model: string }
-  retired?: { date: string; reason: string }
 }
 
+/** Newest first, without retired ones. */
 export function getAllLessons(): Lesson[] {
-  if (!fs.existsSync(LESSONS_FILE)) return []
-  const lessons: Lesson[] = JSON.parse(fs.readFileSync(LESSONS_FILE, 'utf-8'))
-  return lessons.filter(l => !l.retired).sort((a, b) => (b.lastSeen ?? b.date).localeCompare(a.lastSeen ?? a.date))
+  const file = path.join(DIR, 'lessons.json')
+  if (!fs.existsSync(file)) return []
+  const stored: (Lesson & { repos: string[]; retired?: object })[] = JSON.parse(fs.readFileSync(file, 'utf-8'))
+  return stored
+    .filter(l => !l.retired)
+    .map(l => ({ ...l, topics: topicsOf(l), projects: [...new Set(l.repos.map(projectName))] }))
+    .sort((a, b) => (b.lastSeen ?? b.date).localeCompare(a.lastSeen ?? a.date))
 }
 
 export function getLessonsByIds(ids: string[]): Lesson[] {
   const all = getAllLessons()
   return ids.map(id => all.find(l => l.id === id)).filter((l): l is Lesson => !!l)
 }
+
+/** The studied page as markdown, or null while only the short version exists. */
+export function getLessonPage(id: string): string | null {
+  const file = path.join(DIR, 'pages', `${id}.md`)
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf-8') : null
+}
+
+export const toHtml = (markdown: string) => marked.parse(markdown) as string

@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build-knowledge.mjs && next build",
     "start": "next start",
     "collect": "node scripts/collect-git-activity.mjs",
     "learn": "node scripts/write-learning-entry.mjs",
     "study": "node scripts/study-lessons.mjs",
+    "guides": "node scripts/write-guides.mjs",
     "knowledge": "node scripts/build-knowledge.mjs",
     "test": "node --test tests/*.test.mjs"
   },

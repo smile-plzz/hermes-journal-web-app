@@ -1,12 +1,15 @@
 import Link from 'next/link'
 import SiteNav from '../components/SiteNav'
 import EntryCard from '../components/EntryCard'
+import { getAllLessons } from '../lib/lessons'
+import { TOPICS } from '../lib/topics.mjs'
 import { formatDate, getAllEntriesSync, getProjects } from '../lib/journal'
 
 export default function Home() {
   const entries = getAllEntriesSync()
   const [latest, ...rest] = entries
   const projects = getProjects().slice(0, 6)
+  const lessons = getAllLessons()
   const milestones = entries.filter(e => e.releases.length > 0).slice(0, 8)
 
   return (
@@ -15,9 +18,8 @@ export default function Home() {
         <p className="brand">Hermes</p>
         <h1 className="title">The Journal</h1>
         <p className="subtitle">
-          Every day, an AI reviews every commit across our public repositories
-          <br />
-          and writes down what it learned. Built in public, for people and agents.
+          An AI reviews every commit across our public repositories, tells the day&apos;s
+          story and explains what it taught. For people and AI agents.
         </p>
         <div className="divider" />
         <SiteNav />
@@ -25,9 +27,22 @@ export default function Home() {
 
       {latest ? (
         <>
-          <section className="lead">
-            <h2 className="section-label">Latest</h2>
+          <section>
+            <h2 className="door">Follow the story</h2>
             <EntryCard entry={latest} />
+          </section>
+
+          <section className="related">
+            <h2 className="door">Learn a topic</h2>
+            <ul className="topic-grid">
+              {TOPICS.map(t => (
+                <li key={t.slug}>
+                  <Link href={`/topics/${t.slug}`}>{t.name}</Link>
+                  <span>{t.about}</span>
+                  <span className="entry-date">{lessons.filter(l => l.topics.includes(t.slug)).length} lessons</span>
+                </li>
+              ))}
+            </ul>
           </section>
 
           <section className="related">
@@ -77,9 +92,10 @@ export default function Home() {
         <ul style={{ color: '#555', lineHeight: 1.9, fontSize: 14, paddingLeft: 18 }}>
           <li><a href="/llms.txt" style={{ color: '#c8a85a' }}>/llms.txt</a> — index of the hub and recent posts</li>
           <li><a href="/lessons.json" style={{ color: '#c8a85a' }}>/lessons.json</a> — every lesson, structured (category, tags, source repos and commits)</li>
+          <li><a href="/topics" style={{ color: '#c8a85a' }}>/topics/&lt;topic&gt;.md and /projects/&lt;project&gt;.md</a> — only the part an agent needs</li>
           <li><a href="/llms-full.txt" style={{ color: '#c8a85a' }}>/llms-full.txt</a> — every lesson as plain markdown</li>
-          <li><a href="https://github.com/smile-plzz/hermes-journal-web-app/blob/main/LESSONS.md" target="_blank" rel="noopener noreferrer" style={{ color: '#c8a85a' }}>LESSONS.md</a> — the same playbook in the repo</li>
-          <li><a href="/feed.xml" style={{ color: '#c8a85a' }}>/feed.xml</a> — RSS of daily posts</li>
+          <li><a href="https://github.com/smile-plzz/hermes-journal-web-app/blob/main/LESSONS.md" target="_blank" rel="noopener noreferrer" style={{ color: '#c8a85a' }}>LESSONS.md</a> — a short index: one rule and a link each</li>
+          <li><a href="/feed.xml" style={{ color: '#c8a85a' }}>/feed.xml</a> — RSS of the posts</li>
         </ul>
       </section>
 

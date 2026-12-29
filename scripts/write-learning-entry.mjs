@@ -20,7 +20,7 @@ import path from 'node:path'
 import matter from 'gray-matter'
 import { z } from 'zod'
 import {
-  CATEGORIES, JOURNAL_DIR, SITE_URL, buildOutputs, loadEntries, loadLessons, saveLessons, loadState, saveState,
+  CATEGORIES, JOURNAL_DIR, SITE_URL, buildOutputs, loadEntries, loadLessons, saveLessons, loadState, postBody, saveState,
 } from './lib/knowledge.mjs'
 import { dropDeadPostLinks, keepPublished, projectHistory } from './lib/context.mjs'
 import { ask, ModelUnavailable } from './lib/model.mjs'
@@ -46,8 +46,7 @@ if (!activity.commitCount) {
 const today = activity.day
 const outPath = path.join(JOURNAL_DIR, today.slice(0, 4), today.slice(5, 7), `${today}.md`)
 const earlier = fs.existsSync(outPath) ? matter(fs.readFileSync(outPath, 'utf-8')) : null
-const LESSONS_HEADING = '## Lessons for the knowledge base'
-const earlierBody = earlier ? earlier.content.split(LESSONS_HEADING)[0].trim() : ''
+const earlierBody = earlier ? postBody(earlier.content) : ''
 
 // ── Context for the model ───────────────────────────────────────────────
 
@@ -119,7 +118,7 @@ Shape of the post:
    **Previously:** one or two sentences on where this thread stood, linking the earlier post. Leave this out when the project history gives you no earlier post.
    **Today:** what changed and why.
    **Still open:** what is unresolved. Leave it out if nothing is.
-3. "## Takeaway": one short paragraph. Do not write a lessons section; it is added for you.
+3. "## Takeaway": one short paragraph. Do not write a lessons section; the site shows the lessons next to the post.
 
 Rules:
 - Ground every claim in the diffs, commit messages, pull request text or project history you are given. Pull request text often says why a change was made. Link commits with their URLs, and earlier posts with the exact URLs in the history. If a diff was truncated or omitted, don't guess at its contents.
@@ -210,11 +209,6 @@ for (const l of out.lessons) {
 
 // ── Write the post ──────────────────────────────────────────────────────
 
-const lessonSection = postLessons.length
-  ? `\n\n${LESSONS_HEADING}\n\n` + postLessons.map(l =>
-      `### ${l.title}${l.date !== today ? ' *(reinforced)*' : ''}\n\n${l.insight}\n\n**How to apply:** ${l.howToApply}\n`).join('\n')
-  : ''
-
 const repos = [...new Set([...(earlier?.data.repos ?? []), ...activity.repos.map(r => r.repo)])]
 
 const frontmatter = {
@@ -239,7 +233,7 @@ const frontmatter = {
 const fixLinks = text => text.replace(/\]\((https?:\/\/[^\s()\]]+)\]/g, ']($1)')
 const knownSlugs = new Set(entries.map(e => e.slug))
 const body = keepPublished(earlierBody, dropDeadPostLinks(fixLinks(out.bodyMarkdown.trim()), knownSlugs, SITE_URL))
-const md = matter.stringify(fixLinks(`${body}${lessonSection}\n`), frontmatter)
+const md = matter.stringify(`${body}\n`, frontmatter)
 
 if (dryRun) {
   console.log(md)
