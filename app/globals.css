@@ -403,3 +403,4 @@ a.tag { text-decoration: none; }
 .filters select { font: inherit; padding: 6px 8px; border: 1px solid #ddd; border-radius: 4px; background: #fff; color: #1a1a2e; max-width: 220px; }
 .search-result-entry { display: block; text-decoration: none; }
 .nav { flex-wrap: wrap; }
+.entry-body ul, .entry-body ol { padding-left: 24px; }

@@ -5,7 +5,14 @@ import { projectName } from './projects.mjs'
 import { topicsOf } from './topics.mjs'
 
 const DIR = path.join(process.cwd(), 'content', 'lessons')
-const marked = new Marked()
+// Underscores belong to names here (._photo.HEIC, snake_case); only * makes italics.
+const marked = new Marked({
+  tokenizer: {
+    emStrong(src) {
+      return src.startsWith('_') ? undefined : false // false: use the default rule
+    },
+  },
+})
 
 export interface Lesson {
   id: string
