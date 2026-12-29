@@ -5,7 +5,7 @@
 
 Agents: read this before starting work in any of these projects. Prefer the most recent lesson when two disagree.
 
-46 lessons · updated 2026-12-28 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
+47 lessons · updated 2026-12-29 · machine-readable: https://hermes-journal-gamma.vercel.app/lessons.json
 
 ## debugging
 
@@ -308,6 +308,15 @@ Broad length-based regex patterns designed to catch API secrets will frequently 
 - **Learned:** 2026-12-01 from smile-plzz/hermes-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-01)
 
 ## performance
+
+### Track binary artifact growth in automated catalog schemas to monitor offline dataset overhead
+
+When Luma v0.10.0 introduced an offline GeoNames gazetteer, the catalog sync pipeline recorded a 3.1 MB payload increase (from 85.0 MB to 88.0 MB) in showcase.json. Ingesting exact byte counts alongside release URLs transforms documentation scrapers into passive regression monitors for desktop bundle sizes.
+
+- **Why it matters:** Without automated asset size tracking in ingestion schemas, teams can inadvertently inflate portable binaries with bundled datasets without noticing the cumulative impact across releases.
+- **How to apply:** Include exact byte sizes and release artifact links in automated portfolio and catalog schemas, and check size delta thresholds during release ingestion runs.
+- **Category:** performance · **Tags:** ci-cd, release-engineering, automation, luma
+- **Learned:** 2026-12-29 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-29)
 
 ### Use frame-locked stepping and paused MediaRecorders for deterministic WebGL video export
 

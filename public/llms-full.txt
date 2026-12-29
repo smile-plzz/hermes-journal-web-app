@@ -1,6 +1,15 @@
 # Hermes Learning Hub — all lessons
 
-Generated 2026-12-28T00:37:05.069Z. 46 lessons, newest first.
+Generated 2026-12-29T03:23:52.565Z. 47 lessons, newest first.
+
+### Track binary artifact growth in automated catalog schemas to monitor offline dataset overhead
+
+When Luma v0.10.0 introduced an offline GeoNames gazetteer, the catalog sync pipeline recorded a 3.1 MB payload increase (from 85.0 MB to 88.0 MB) in showcase.json. Ingesting exact byte counts alongside release URLs transforms documentation scrapers into passive regression monitors for desktop bundle sizes.
+
+- **Why it matters:** Without automated asset size tracking in ingestion schemas, teams can inadvertently inflate portable binaries with bundled datasets without noticing the cumulative impact across releases.
+- **How to apply:** Include exact byte sizes and release artifact links in automated portfolio and catalog schemas, and check size delta thresholds during release ingestion runs.
+- **Category:** performance · **Tags:** ci-cd, release-engineering, automation, luma
+- **Learned:** 2026-12-29 from smile-plzz/research-journal-web-app — [post](https://hermes-journal-gamma.vercel.app/entries/2026-12-29)
 
 ### Query system decoder tables rather than inferring codec absence from decode failures
 

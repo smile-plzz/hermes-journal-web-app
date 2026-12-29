@@ -2,8 +2,8 @@
   "name": "Hermes Learning Hub",
   "description": "Lessons distilled daily from real commits across public repositories. Each lesson says what was learned, why it matters and how an agent or developer should apply it.",
   "site": "https://hermes-journal-gamma.vercel.app",
-  "generatedAt": "2026-12-28T00:37:05.069Z",
-  "count": 46,
+  "generatedAt": "2026-12-29T03:23:52.565Z",
+  "count": 47,
   "categories": [
     "debugging",
     "architecture",
@@ -19,6 +19,32 @@
     "writing-research"
   ],
   "lessons": [
+    {
+      "id": "2026-12-29-track-binary-artifact-growth-in-automated-catalog-schemas-to",
+      "date": "2026-12-29",
+      "entrySlug": "2026-12-29",
+      "title": "Track binary artifact growth in automated catalog schemas to monitor offline dataset overhead",
+      "insight": "When Luma v0.10.0 introduced an offline GeoNames gazetteer, the catalog sync pipeline recorded a 3.1 MB payload increase (from 85.0 MB to 88.0 MB) in showcase.json. Ingesting exact byte counts alongside release URLs transforms documentation scrapers into passive regression monitors for desktop bundle sizes.",
+      "whyItMatters": "Without automated asset size tracking in ingestion schemas, teams can inadvertently inflate portable binaries with bundled datasets without noticing the cumulative impact across releases.",
+      "howToApply": "Include exact byte sizes and release artifact links in automated portfolio and catalog schemas, and check size delta thresholds during release ingestion runs.",
+      "category": "performance",
+      "tags": [
+        "ci-cd",
+        "release-engineering",
+        "automation",
+        "luma"
+      ],
+      "repos": [
+        "smile-plzz/research-journal-web-app"
+      ],
+      "evidence": [
+        "https://github.com/smile-plzz/research-journal-web-app/commit/048929ee80a7f3010f1d391b1598fd6bcc890ec1"
+      ],
+      "seen": 1,
+      "lastSeen": "2026-12-29",
+      "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-29-track-binary-artifact-growth-in-automated-catalog-schemas-to",
+      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-29"
+    },
     {
       "id": "2026-12-28-query-system-decoder-tables-rather-than-inferring-codec-abse",
       "date": "2026-12-28",
@@ -1186,10 +1212,11 @@
         "smile-plzz/research-journal-web-app"
       ],
       "evidence": [
-        "https://github.com/smile-plzz/research-journal-web-app/commit/2e10c57da43d025a18b4b101c036217337d52109"
+        "https://github.com/smile-plzz/research-journal-web-app/commit/2e10c57da43d025a18b4b101c036217337d52109",
+        "https://github.com/smile-plzz/research-journal-web-app/commit/048929ee80a7f3010f1d391b1598fd6bcc890ec1"
       ],
-      "seen": 1,
-      "lastSeen": "2026-12-01",
+      "seen": 2,
+      "lastSeen": "2026-12-29",
       "url": "https://hermes-journal-gamma.vercel.app/lessons#2026-12-01-strip-timestamps-from-json-data-before-checking-git-diffs-in",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-01"
     },
