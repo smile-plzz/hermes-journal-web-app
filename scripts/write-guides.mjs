@@ -108,7 +108,7 @@ for (const page of waiting) {
   if (requestsLeft() <= 0) break
   try {
     const material = await page.material()
-    const { parsed, model } = await ask({ system: VOICE, user: `${page.task}\n\n<material>\n${material}\n</material>`, schema: page.schema })
+    const { parsed, model } = await ask({ system: VOICE, user: `${page.task}\n\n<material>\n${material}\n</material>`, schema: page.schema, fixture: opt('--fixture', null) })
     const body = page.render(parsed)
     const problems = [...checkPage(body, { material, files: citedFiles(material), minWords: 120, maxWords: 900 }), ...scanProblems(body)]
     if (problems.length) {
