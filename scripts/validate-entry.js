@@ -27,14 +27,6 @@ function parseDateFromFilename(filename) {
   return { year: m[1], month: m[2], day: m[3], slug: m[0].replace(/\.md$/, ''), date: d }
 }
 
-function isToday(slug) {
-  const now = new Date()
-  const y = now.getFullYear()
-  const m = String(now.getMonth() + 1).padStart(2, '0')
-  const d = String(now.getDate()).padStart(2, '0')
-  return slug === y + '-' + m + '-' + d
-}
-
 function validateFrontmatter(data, dateStr) {
   const errors = []
   if (!dateStr) errors.push('Missing frontmatter.date')
@@ -131,26 +123,6 @@ function main() {
   // 4. Content checks
   if (content.trim().length < 20) errors.push('Content too short (likely empty or placeholder)')
 
-  // 5. Section warnings (non-fatal)
-  const warnings = []
-  const hasWhatHappened = /#{1,2}\s*what happened/i.test(content)
-  const hasWhatIBuilt = /#{1,2}\s*what i built/i.test(content)
-  const hasProblems = /#{1,2}\s*(problems|failures|what went wrong)/i.test(content)
-  const hasLearned = /#{1,2}\s*(what i learned|learning)/i.test(content)
-  const hasDecisions = /#{1,2}\s*decisions/i.test(content)
-  const hasTakeaways = /#{1,2}\s*key takeaways/i.test(content)
-  const hasNext = /#{1,2}\s*(tomorrow|next)/i.test(content)
-
-  if (isToday(parsedFilename.slug)) {
-    if (!hasWhatHappened) warnings.push("Today's entry: consider adding 'What happened' section")
-    if (!hasWhatIBuilt) warnings.push("Today's entry: consider adding 'What I built' section")
-    if (!hasProblems) warnings.push("Today's entry: consider adding 'Problems/Failures' section")
-    if (!hasLearned) warnings.push("Today's entry: consider adding 'What I learned' section")
-    if (!hasDecisions) warnings.push("Today's entry: consider adding 'Decisions' section")
-    if (!hasTakeaways) warnings.push("Today's entry: consider adding 'Key takeaways' section")
-    if (!hasNext) warnings.push("Today's entry: consider adding 'Tomorrow / next' section")
-  }
-
   // Report
   if (errors.length > 0) {
     console.error('❌ Validation failed for: ' + targetPath)
@@ -158,17 +130,11 @@ function main() {
     process.exit(1)
   }
 
-  if (warnings.length > 0) {
-    console.error('⚠️  Warnings for: ' + targetPath)
-    warnings.forEach(w => console.error('  • ' + w))
-  }
-
   console.log('✅ Valid: ' + targetPath)
   console.log('   Date:     ' + (data.date || parsedFilename.slug))
   console.log('   Entry #:  ' + (data.entryNumber != null ? data.entryNumber : '—'))
   console.log('   Title:    ' + (data.title || '—'))
   console.log('   Content:  ' + content.trim().split(/\s+/).length + ' words')
-  if (warnings.length > 0) console.log('   Warnings: ' + warnings.length + ' (see above)')
 }
 
 main()

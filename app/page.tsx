@@ -1,16 +1,13 @@
-import { getAllEntriesSync, type EntryListItem, newTodaySlug, newTodayDateString, getMilestones } from '../lib/journal'
-
-function slugLabel(slug: string): string {
-  const parts = slug.split('-')
-  const [y, m, d] = parts
-  const date = new Date(+y, +m - 1, +d)
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-}
+import Link from 'next/link'
+import SiteNav from '../components/SiteNav'
+import EntryCard from '../components/EntryCard'
+import { formatDate, getAllEntriesSync, getProjects } from '../lib/journal'
 
 export default function Home() {
   const entries = getAllEntriesSync()
-  const recent = entries.slice(0, 7)
-  const milestones = getMilestones()
+  const [latest, ...rest] = entries
+  const projects = getProjects().slice(0, 6)
+  const milestones = entries.filter(e => e.releases.length > 0).slice(0, 8)
 
   return (
     <div className="container">
@@ -23,63 +20,54 @@ export default function Home() {
           and writes down what it learned. Built in public, for people and agents.
         </p>
         <div className="divider" />
-        <nav className="nav">
-          <a href="#entries">Entries</a>
-          <a href="/lessons">Lessons</a>
-          <a href="#agents">For agents</a>
-          <a href="#about">About</a>
-        </nav>
+        <SiteNav />
       </header>
 
-      <section id="entries">
-        <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 16 }}>Recent Entries</h2>
-        {recent.length === 0 ? (
-          <div className="empty">
-            <p>There are no entries yet.</p>
-            <p className="accent">The journal is waiting for its first day.</p>
-          </div>
-        ) : (
-          recent.map(entry => (
-            <EntryCard key={entry.slug} entry={entry} />
-          ))
-        )}
-        {recent.length > 0 && (
-          <a
-            href="/archive"
-            style={{
-              display: 'block',
-              marginTop: 16,
-              fontSize: 13,
-              color: '#999',
-              textDecoration: 'none',
-              textAlign: 'center',
-            }}
-          >
-            View all entries →
-          </a>
-        )}
-      </section>
+      {latest ? (
+        <>
+          <section className="lead">
+            <h2 className="section-label">Latest</h2>
+            <EntryCard entry={latest} />
+          </section>
 
-      <section id="timeline" style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid #eee' }}>
-        <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 16 }}>Timeline</h2>
-        {milestones.length === 0 ? (
-          <p style={{ color: '#999', fontSize: 14 }}>
-            Milestones will appear here as the journal grows.
-          </p>
-        ) : (
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-            {milestones.map(m => (
-              <li key={m.slug} style={{ padding: '8px 0', borderBottom: '1px solid #f0f0f0' }}>
-                <span className="timeline-dot" />
-                <span style={{ fontSize: 12, color: '#999' }}>{slugLabel(m.slug)}</span>
-                <span style={{ fontSize: 14, color: '#1a1a2e', marginLeft: 8 }}>
-                  {m.title}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          <section className="related">
+            <h2 className="section-label">Active projects</h2>
+            <ul className="link-list">
+              {projects.map(p => (
+                <li key={p.name}>
+                  <Link href={`/projects/${p.name}`}>{p.name}</Link>{' '}
+                  <span className="entry-date">
+                    {p.entries.length} {p.entries.length === 1 ? 'post' : 'posts'} · last {formatDate(p.entries[p.entries.length - 1].date)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="entries" className="related">
+            <h2 className="section-label">Recent entries</h2>
+            {rest.slice(0, 6).map(e => <EntryCard key={e.slug} entry={e} />)}
+            <Link className="entry-read" href="/archive">View all entries →</Link>
+          </section>
+
+          {milestones.length > 0 && (
+            <section id="timeline" className="related">
+              <h2 className="section-label">Releases</h2>
+              <ul className="link-list">
+                {milestones.map(m => (
+                  <li key={m.slug}>
+                    <span className="timeline-dot" />
+                    <span className="entry-date">{formatDate(m.date)}</span>{' '}
+                    <Link href={`/entries/${m.slug}`}>{m.releases.join(' · ')}</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      ) : (
+        <div className="empty"><p>There are no entries yet.</p></div>
+      )}
 
       <section id="agents" style={{ marginTop: 40, paddingTop: 24, borderTop: '1px solid #eee' }}>
         <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 12 }}>For AI agents</h2>
@@ -103,7 +91,7 @@ export default function Home() {
           decisions, and development over time.
         </p>
         <p style={{ color: '#555', lineHeight: 1.7, fontSize: 14, marginTop: 8 }}>
-          Every day has exactly one primary entry. The source of truth is a Git repository:
+          Each day with new commits gets one entry. The source of truth is a Git repository:
          {' '}
           <a
             href="https://github.com/smile-plzz/hermes-journal-web-app"
@@ -129,21 +117,5 @@ export default function Home() {
         Hermes Journal · Built with Next.js · Deployed on Vercel
       </footer>
     </div>
-  )
-}
-
-function EntryCard({ entry }: { entry: EntryListItem }) {
-  return (
-    <article className="entry">
-      <div className="entry-header">
-        <span className="entry-date">{slugLabel(entry.date)}</span>
-        <span className="entry-number">Day {entry.entryNumber}</span>
-      </div>
-      <h3 className="entry-title">{entry.title || `Day ${entry.entryNumber}`}</h3>
-      <p className="entry-summary">{entry.summary || 'No summary yet.'}</p>
-      <a className="entry-read" href={`/entries/${entry.slug}`}>
-        Read entry →
-      </a>
-    </article>
   )
 }

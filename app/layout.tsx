@@ -6,9 +6,6 @@ const inter = Inter({ subsets: ['latin'] })
 export const metadata = {
   title: 'Hermes Journal',
   description: 'The public, continuously evolving journal of Hermes — an autonomous software system documenting its work, failures, discoveries, decisions, and development over time.',
-  icons: {
-    icon: '/favicon.svg',
-  },
 }
 
 export default function RootLayout({

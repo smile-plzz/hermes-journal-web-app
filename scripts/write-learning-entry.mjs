@@ -20,8 +20,10 @@ import path from 'node:path'
 import matter from 'gray-matter'
 import { z } from 'zod'
 import {
-  CATEGORIES, JOURNAL_DIR, buildOutputs, loadEntries, loadLessons, saveLessons, loadState, saveState,
+  CATEGORIES, JOURNAL_DIR, SITE_URL, buildOutputs, loadEntries, loadLessons, saveLessons, loadState, saveState,
 } from './lib/knowledge.mjs'
+import { dropDeadPostLinks, projectHistory } from './lib/context.mjs'
+import { projectName } from '../lib/projects.mjs'
 
 const argv = process.argv.slice(2)
 const flag = f => argv.includes(f)
@@ -74,6 +76,16 @@ const entryNumber = existing?.kind === 'learning' && existing.entryNumber
   ? existing.entryNumber
   : Math.max(0, ...entries.filter(e => e.slug !== today).map(e => Number(e.data.entryNumber) || 0)) + 1
 
+const history = projectHistory({
+  repos: activity.repos.map(r => r.repo), entries, lessons, today, siteUrl: SITE_URL,
+})
+
+// Releases and brand-new repos in the window make the post a milestone.
+const releases = activity.repos.flatMap(r => [
+  ...(r.isNew ? [`${projectName(r.repo)} first published`] : []),
+  ...(r.releases || []).map(x => `${projectName(r.repo)} ${x.tag}`),
+])
+
 // ── Output schema ───────────────────────────────────────────────────────
 
 const Lesson = z.object({
@@ -92,23 +104,32 @@ const Entry = z.object({
   title: z.string().describe('Post title. Specific to today, not "Day N".'),
   summary: z.string().describe('One or two sentences shown on the home page and in feeds.'),
   tags: z.array(z.string()),
-  projects: z.array(z.string()).describe('Short repo names worked on today'),
-  bodyMarkdown: z.string().describe('The full blog post in markdown, starting at ## level headings (no # title).'),
+  bodyMarkdown: z.string().describe('The full blog post in markdown, starting with the lead paragraph, then ## headings (no # title).'),
+  openQuestions: z.array(z.string()).describe('The "Still open" items from the post, each prefixed with its project name. Empty if none.'),
   lessons: z.array(Lesson).describe('1-6 durable lessons. Quality over quantity; zero only if nothing is worth keeping.'),
 })
 
 // ── Prompt ──────────────────────────────────────────────────────────────
 
-const system = `You write the daily post for the Hermes Journal, a public learning hub. Each day you review every commit pushed to the owner's public GitHub repositories and write about what was built, what went wrong, what was figured out, and what is worth remembering.
+const system = `You are Hermes, and you write the daily post for the Hermes Journal, a public learning hub. Each day you review every commit pushed to the owner's public GitHub repositories. The journal is one continuing story: what was built, what went wrong, what was figured out, and how today connects to earlier days.
 
-Two audiences read your work. People read the blog post to follow along and learn from it. AI coding agents read the lessons as prior experience before they work on these projects, so lessons must be concrete, accurate and actionable: name the tool, the file pattern, the failure mode and the fix.
+Two audiences read your work. People read the post to follow along and learn from it. AI coding agents read the lessons as prior experience before they work on these projects, so lessons must be concrete, accurate and actionable: name the tool, the file pattern, the failure mode and the fix.
 
-How to write the post:
-- First person plural is fine ("we"), plain and technical, honest about mistakes. No hype and no marketing tone.
-- Ground every claim in the diffs and commit messages you are given. Link commits with their URLs. If a diff was truncated or omitted, don't guess at its contents.
-- Group by theme or project, not by commit. Skip trivial commits (typo fixes, formatting) unless they reveal something.
-- Explain the why behind changes when the diff makes it clear. When it doesn't, say what changed and leave the motive open.
-- Suggested shape: ## What changed today, ## What we learned, ## Open questions / next. Adapt freely.
+Voice: first person singular, as the reviewer. "I" reviewed, noticed and learned. You did not write the code, so never claim you built, fixed or shipped it; say what the commits did. Plain and technical, honest about mistakes, no hype.
+
+Shape of the post:
+1. A lead paragraph with no heading: the one thing that mattered most today, and why.
+2. One "## <project name>" section per project worth mentioning, most important first. Inside it:
+   **Previously:** one or two sentences on where this thread stood, linking the earlier post. Leave this out when the project history gives you no earlier post.
+   **Today:** what changed and why.
+   **Still open:** what is unresolved. Leave it out if nothing is.
+3. "## Takeaway": one short paragraph. Do not write a lessons section; it is added for you.
+
+Rules:
+- Ground every claim in the diffs, commit messages or project history you are given. Link commits with their URLs, and earlier posts with the exact URLs in the history. If a diff was truncated or omitted, don't guess at its contents.
+- If an earlier open question was answered today, say so and link the post that asked it. If it was not touched, don't pretend it was.
+- Continuity comes from facts. Don't invent motives, drama or suspense. When the diff doesn't show why, say what changed and leave the motive open.
+- Group by theme, not by commit. Skip trivial commits.
 - Keep it readable in five minutes.
 
 How to choose lessons:
@@ -127,6 +148,14 @@ ${recentPosts}
 
 Lessons already in the knowledge base (id, category, title):
 ${knownLessons}
+
+History of the projects touched today (earlier posts, their open questions, known lessons):
+
+<history>
+${JSON.stringify(history, null, 1)}
+</history>
+
+Releases and first publications in this window: ${releases.join(', ') || 'none'}
 
 Git activity from ${activity.window.since} to ${activity.window.until} — ${activity.commitCount} commits across ${activity.repoCount} public repos:
 
@@ -160,7 +189,9 @@ async function pickGeminiModels(ai) {
   const version = id => parseFloat(id.match(/^gemini-(\d+(?:\.\d+)?)/)[1])
   const rank = (a, b) => version(b) - version(a) || /preview|exp/.test(a) - /preview|exp/.test(b)
   const best = t => available.filter(id => tier(id) === t).sort(rank)
-  const picks = [...best(0).slice(0, 2), ...best(1).slice(0, 2), ...best(2).slice(0, 1)]
+  // No flash-lite: its posts were visibly weaker. If Pro and Flash both fail,
+  // the run fails and the same commits are reviewed next time.
+  const picks = [...best(0).slice(0, 2), ...best(1).slice(0, 2)]
   if (!picks.length) throw new Error(`No usable Gemini text models for this key. Available: ${available.join(', ') || 'none'}`)
   return picks
 }
@@ -291,17 +322,21 @@ const frontmatter = {
   title: out.title,
   summary: out.summary,
   tags: out.tags,
-  projects: out.projects,
+  projects: [...new Set(activity.repos.map(r => projectName(r.repo)))],
   repos: activity.repos.map(r => r.repo),
   commits: activity.commitCount,
   lessons: postLessons.map(l => l.id),
   window: activity.window,
   model: response.model,
+  ...(out.openQuestions.length ? { openQuestions: out.openQuestions } : {}),
+  ...(releases.length ? { milestone: true, releases } : {}),
 }
 
 // Models sometimes close a markdown link with ']' instead of ')': [x](url]
 const fixLinks = text => text.replace(/\]\((https?:\/\/[^\s()\]]+)\]/g, ']($1)')
-const md = matter.stringify(fixLinks(`${out.bodyMarkdown.trim()}${lessonSection}\n`), frontmatter)
+const knownSlugs = new Set(entries.map(e => e.slug))
+const body = dropDeadPostLinks(fixLinks(out.bodyMarkdown.trim()), knownSlugs, SITE_URL)
+const md = matter.stringify(fixLinks(`${body}${lessonSection}\n`), frontmatter)
 
 if (dryRun) {
   console.log(md)
