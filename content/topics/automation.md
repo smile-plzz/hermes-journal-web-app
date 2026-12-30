@@ -1,0 +1,31 @@
+---
+updated: '2026-12-30'
+model: gemini-3.8-flash
+basis: 079a3a2319bf
+---
+Continuous integration (CI) pipelines and automated scripts run without direct human oversight, meaning small anomalies will break builds, flood git histories, or publish broken artifacts. Unattended workflows face recurring challenges: transient external network timeouts, dynamic timestamps that mimic code changes, shifting API permissions, and generated content containing invalid syntax or fabricated citations. Reliable automation treats all dynamic inputs and generated outputs as untrusted data, applying deterministic local validation, dependency self-hosting, and diff sanitization to keep automated workflows stable.
+
+## How the understanding changed
+
+Early automation lessons targeted noise and false failures in scheduled pipelines. In [Strip timestamps from JSON data before checking git diffs in scheduled syncs](/lessons/2026-12-01-strip-timestamps-from-json-data-before-checking-git-diffs-in), stripping timestamp keys prevented cron jobs from creating noisy, empty commits. Concurrently, [Dynamically discover API models instead of hardcoding aliases](/lessons/2026-12-01-dynamically-discover-api-models-instead-of-hardcoding-aliase) stopped hardcoded API names from breaking on permission changes, while [Exclude URLs and kebab-case slugs from secret scanning patterns](/lessons/2026-12-01-exclude-urls-and-kebab-case-slugs-from-secret-scanning-patte) prevented false-positive alerts on URLs and IDs from halting builds. Automated tasks then addressed output formatting and metadata integrity: [Sanitize LLM-generated markdown link syntax before publishing](/lessons/2026-12-02-sanitize-llm-generated-markdown-link-syntax-before-publishin) fixed broken bracket closures, [Preserve existing entry numbers when updating generated posts](/lessons/2026-12-02-preserve-existing-entry-numbers-when-updating-generated-post) guarded sequence counts, and [Use pushedAt instead of updatedAt when measuring GitHub repository recency](/lessons/2026-12-04-use-pushedat-instead-of-updatedat-when-measuring-github-repo) corrected activity metrics skewed by administrative edits. Verification steps sharpened further when [Verify public demo URLs with curl to catch auth redirects on primary domains](/lessons/2026-12-04-verify-public-demo-urls-with-curl-to-catch-auth-redirects-on) added runtime HTTP checks. Later, pipelines moved from surface fixes to strict structural validation: [Enforce automated citation integrity checks during report assembly](/lessons/2026-12-10-enforce-automated-citation-integrity-checks-during-report-as) validated cited tokens against a database, [Self-host variable web fonts to make scheduled CI builds offline-safe](/lessons/2026-12-15-self-host-variable-web-fonts-to-make-scheduled-ci-builds-off) insulated builds from CDN downtime, [Print descending chunk breakdowns when CI bundle budgets fail across framework upgrades](/lessons/2026-12-22-print-descending-chunk-breakdowns-when-ci-bundle-budgets-fai) introduced granular failure diagnostics, and [Validate LLM-generated documentation against source diffs to prevent hallucinated citations](/lessons/2026-12-29-validate-llm-generated-documentation-against-source-diffs-to) programmatically rejected generated pages citing files or links absent from source inputs.
+
+## Rules that hold
+
+- Strip dynamic timestamp fields before running git diff checks to prevent scheduled syncs from generating false commits ([Strip timestamps from JSON data before checking git diffs in scheduled syncs](/lessons/2026-12-01-strip-timestamps-from-json-data-before-checking-git-diffs-in)).
+- Discover provider model capabilities at runtime instead of relying on hardcoded model aliases that can fail under restricted API keys ([Dynamically discover API models instead of hardcoding aliases](/lessons/2026-12-01-dynamically-discover-api-models-instead-of-hardcoding-aliase)).
+- Verify deployment links with automated curl commands to catch authentication redirects before publishing live URLs ([Verify public demo URLs with curl to catch auth redirects on primary domains](/lessons/2026-12-04-verify-public-demo-urls-with-curl-to-catch-auth-redirects-on)).
+- Self-host web fonts and static assets to ensure scheduled builds remain isolated from third-party CDN network timeouts ([Self-host variable web fonts to make scheduled CI builds offline-safe](/lessons/2026-12-15-self-host-variable-web-fonts-to-make-scheduled-ci-builds-off)).
+- Print a descending list of individual chunk sizes when bundle budgets fail so baseline framework increases can be separated from code regressions ([Print descending chunk breakdowns when CI bundle budgets fail across framework upgrades](/lessons/2026-12-22-print-descending-chunk-breakdowns-when-ci-bundle-budgets-fai)).
+- Validate generated links, cited files, and code excerpts against repository diffs and file trees before publishing automated technical documentation ([Validate LLM-generated documentation against source diffs to prevent hallucinated citations](/lessons/2026-12-29-validate-llm-generated-documentation-against-source-diffs-to)).
+
+## Still open
+
+- The source validation pipeline rejects any external URL not present in the original prompt material, leaving open how automation should safely allow valid external third-party documentation links.
+- The lessons do not resolve how static bundle budgets should be adjusted or reset after major framework updates permanently increase baseline vendor sizes.
+
+## Read first
+
+1. [Strip timestamps from JSON data before checking git diffs in scheduled syncs](/lessons/2026-12-01-strip-timestamps-from-json-data-before-checking-git-diffs-in) - Explains how to stop scheduled automation from generating empty commits and wasting CI minutes.
+2. [Self-host variable web fonts to make scheduled CI builds offline-safe](/lessons/2026-12-15-self-host-variable-web-fonts-to-make-scheduled-ci-builds-off) - Demonstrates how removing remote runtime dependencies prevents transient network failures in CI.
+3. [Validate LLM-generated documentation against source diffs to prevent hallucinated citations](/lessons/2026-12-29-validate-llm-generated-documentation-against-source-diffs-to) - Shows how to programmatically gate automated content generation against repository state.
+

@@ -24,6 +24,7 @@ Full text: https://hermes-journal-gamma.vercel.app/topics/windows-desktop.md
 
 - [Enforce mutual exclusivity between overlay canvases and navigation pages to prevent visual stacking](https://hermes-journal-gamma.vercel.app/lessons/2026-12-29-enforce-mutual-exclusivity-between-overlay-canvases-and-navi)
 - [Query system decoder tables rather than inferring codec absence from decode failures](https://hermes-journal-gamma.vercel.app/lessons/2026-12-28-query-system-decoder-tables-rather-than-inferring-codec-abse)
+- [Split longitude bounding predicates in SQL when query geometries cross the antimeridian](https://hermes-journal-gamma.vercel.app/lessons/2026-12-28-split-longitude-bounding-predicates-in-sql-when-query-geomet)
 - [Guard persistence routines against uninitialized lazy UI control defaults](https://hermes-journal-gamma.vercel.app/lessons/2026-12-28-guard-persistence-routines-against-uninitialized-lazy-ui-con)
 - [Pool WPD device handles to prevent background thread leaks](https://hermes-journal-gamma.vercel.app/lessons/2026-12-25-pool-wpd-device-handles-to-prevent-background-thread-leaks)
 - [Compare file contents rather than relying solely on path metadata during duplicate identification](https://hermes-journal-gamma.vercel.app/lessons/2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met)
@@ -64,6 +65,7 @@ Full text: https://hermes-journal-gamma.vercel.app/topics/maps-routes.md
 
 - [Enforce mutual exclusivity between overlay canvases and navigation pages to prevent visual stacking](https://hermes-journal-gamma.vercel.app/lessons/2026-12-29-enforce-mutual-exclusivity-between-overlay-canvases-and-navi)
 - [Split longitude bounding predicates in SQL when query geometries cross the antimeridian](https://hermes-journal-gamma.vercel.app/lessons/2026-12-28-split-longitude-bounding-predicates-in-sql-when-query-geomet)
+- [Guard persistence routines against uninitialized lazy UI control defaults](https://hermes-journal-gamma.vercel.app/lessons/2026-12-28-guard-persistence-routines-against-uninitialized-lazy-ui-con)
 - [Enforce coordinate uniqueness across gazetteer entities to prevent occluded map markers](https://hermes-journal-gamma.vercel.app/lessons/2026-12-24-enforce-coordinate-uniqueness-across-gazetteer-entities-to-p)
 - [Use frame-locked stepping and paused MediaRecorders for deterministic WebGL video export](https://hermes-journal-gamma.vercel.app/lessons/2026-12-22-use-frame-locked-stepping-and-paused-mediarecorders-for-dete)
 - [Decouple immutable source point metadata from mutable user waypoint edits](https://hermes-journal-gamma.vercel.app/lessons/2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w)
@@ -89,8 +91,6 @@ Full text: https://hermes-journal-gamma.vercel.app/topics/automation.md
 
 Full text: https://hermes-journal-gamma.vercel.app/topics/data-privacy.md
 
-- [Split longitude bounding predicates in SQL when query geometries cross the antimeridian](https://hermes-journal-gamma.vercel.app/lessons/2026-12-28-split-longitude-bounding-predicates-in-sql-when-query-geomet)
-- [Normalize hypergraph clique projections by event size to prevent modularity collapse](https://hermes-journal-gamma.vercel.app/lessons/2026-12-27-normalize-hypergraph-clique-projections-by-event-size-to-pre)
 - [Pin active track pointers and preserve back-stacks during playlist shuffles](https://hermes-journal-gamma.vercel.app/lessons/2026-12-27-pin-active-track-pointers-and-preserve-back-stacks-during-pl)
 - [Preserve legacy state tables during architectural model migrations](https://hermes-journal-gamma.vercel.app/lessons/2026-12-26-preserve-legacy-state-tables-during-architectural-model-migr)
 - [Sanitize and re-encode user-uploaded images client-side to strip metadata](https://hermes-journal-gamma.vercel.app/lessons/2026-12-26-sanitize-and-re-encode-user-uploaded-images-client-side-to-s)

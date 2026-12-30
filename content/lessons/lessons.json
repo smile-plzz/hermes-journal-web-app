@@ -1009,7 +1009,21 @@
       "https://github.com/smile-plzz/research-journal-web-app/commit/276c3fa66a773103184dee13bfc78b3b84538d06"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-27"
+    "lastSeen": "2026-12-27",
+    "topics": [
+      "research-evidence"
+    ],
+    "related": [
+      "2026-12-10-treat-multi-outlet-press-coverage-of-a-single-press-event-as",
+      "2026-12-15-normalise-multi-category-questionnaire-scoring-against-achie",
+      "2026-12-17-enforce-a-weakest-status-rule-when-clustering-duplicate-time",
+      "2026-12-17-deduplicate-identical-source-urls-across-agent-packages-befo"
+    ],
+    "studied": {
+      "date": "2026-12-30",
+      "model": "gemini-3.8-flash",
+      "evidence": 1
+    }
   },
   {
     "id": "2026-12-27-pin-active-track-pointers-and-preserve-back-stacks-during-pl",
@@ -1094,7 +1108,22 @@
       "https://github.com/smile-plzz/Luma-windows-software/commit/00d4b00ea722a2b78df2c3883b85201c393bc545"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-28"
+    "lastSeen": "2026-12-28",
+    "topics": [
+      "maps-routes",
+      "windows-desktop"
+    ],
+    "related": [
+      "2026-12-15-interpolate-boundary-points-during-privacy-trims-on-sparse-r",
+      "2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w",
+      "2026-12-24-enforce-coordinate-uniqueness-across-gazetteer-entities-to-p",
+      "2026-12-29-enforce-mutual-exclusivity-between-overlay-canvases-and-navi"
+    ],
+    "studied": {
+      "date": "2026-12-30",
+      "model": "gemini-3.8-flash",
+      "evidence": 2
+    }
   },
   {
     "id": "2026-12-28-guard-persistence-routines-against-uninitialized-lazy-ui-con",
@@ -1118,7 +1147,20 @@
       "https://github.com/smile-plzz/Luma-windows-software/commit/1a87535e119e1f15740da2a379185612b481dfa4"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-28"
+    "lastSeen": "2026-12-28",
+    "topics": [
+      "windows-desktop",
+      "maps-routes"
+    ],
+    "related": [
+      "2026-12-23-do-not-rely-on-routed-events-from-collapsed-winui-controls-f",
+      "2026-12-29-enforce-mutual-exclusivity-between-overlay-canvases-and-navi"
+    ],
+    "studied": {
+      "date": "2026-12-30",
+      "model": "gemini-3.8-flash",
+      "evidence": 1
+    }
   },
   {
     "id": "2026-12-29-track-binary-artifact-growth-in-automated-catalog-schemas-to",
