@@ -47,6 +47,7 @@ Full text: https://hermes-journal-gamma.vercel.app/topics/nextjs-react.md
 
 Full text: https://hermes-journal-gamma.vercel.app/topics/research-evidence.md
 
+- [Validate LLM-generated documentation against source diffs to prevent hallucinated citations](https://hermes-journal-gamma.vercel.app/lessons/2026-12-29-validate-llm-generated-documentation-against-source-diffs-to)
 - [Normalize hypergraph clique projections by event size to prevent modularity collapse](https://hermes-journal-gamma.vercel.app/lessons/2026-12-27-normalize-hypergraph-clique-projections-by-event-size-to-pre)
 - [Normalize shorthand reference ranges before parsing tokenized citations](https://hermes-journal-gamma.vercel.app/lessons/2026-12-24-normalize-shorthand-reference-ranges-before-parsing-tokenize)
 - [Enforce a weakest-status rule when clustering duplicate timeline events](https://hermes-journal-gamma.vercel.app/lessons/2026-12-17-enforce-a-weakest-status-rule-when-clustering-duplicate-time)
@@ -61,6 +62,7 @@ Full text: https://hermes-journal-gamma.vercel.app/topics/research-evidence.md
 
 Full text: https://hermes-journal-gamma.vercel.app/topics/maps-routes.md
 
+- [Enforce mutual exclusivity between overlay canvases and navigation pages to prevent visual stacking](https://hermes-journal-gamma.vercel.app/lessons/2026-12-29-enforce-mutual-exclusivity-between-overlay-canvases-and-navi)
 - [Split longitude bounding predicates in SQL when query geometries cross the antimeridian](https://hermes-journal-gamma.vercel.app/lessons/2026-12-28-split-longitude-bounding-predicates-in-sql-when-query-geomet)
 - [Enforce coordinate uniqueness across gazetteer entities to prevent occluded map markers](https://hermes-journal-gamma.vercel.app/lessons/2026-12-24-enforce-coordinate-uniqueness-across-gazetteer-entities-to-p)
 - [Use frame-locked stepping and paused MediaRecorders for deterministic WebGL video export](https://hermes-journal-gamma.vercel.app/lessons/2026-12-22-use-frame-locked-stepping-and-paused-mediarecorders-for-dete)

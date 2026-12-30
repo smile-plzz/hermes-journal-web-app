@@ -1057,7 +1057,19 @@
       "https://github.com/smile-plzz/Luma-windows-software/commit/c5f97f94800652ba1830714cfd6c07e6406c432f"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-28"
+    "lastSeen": "2026-12-28",
+    "topics": [
+      "windows-desktop"
+    ],
+    "related": [
+      "2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met",
+      "2026-12-28-guard-persistence-routines-against-uninitialized-lazy-ui-con"
+    ],
+    "studied": {
+      "date": "2026-12-30",
+      "model": "gemini-3.8-flash",
+      "evidence": 2
+    }
   },
   {
     "id": "2026-12-28-split-longitude-bounding-predicates-in-sql-when-query-geomet",
@@ -1146,7 +1158,8 @@
     "howToApply": "In automated documentation pipelines, extract all markdown links, backticked file tokens, and fenced code blocks from the generated output and assert their membership against the input commit metadata and tree before writing to disk.",
     "category": "ai-agents",
     "topics": [
-      "automation"
+      "automation",
+      "research-evidence"
     ],
     "tags": [
       "ai-agents",
@@ -1162,7 +1175,17 @@
       "https://github.com/smile-plzz/hermes-journal-web-app/commit/e22c0deeefad6453b87b6646e0b165c15883eb73"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-29"
+    "lastSeen": "2026-12-29",
+    "related": [
+      "2026-12-10-enforce-automated-citation-integrity-checks-during-report-as",
+      "2026-12-02-sanitize-llm-generated-markdown-link-syntax-before-publishin",
+      "2026-12-01-exclude-urls-and-kebab-case-slugs-from-secret-scanning-patte"
+    ],
+    "studied": {
+      "date": "2026-12-30",
+      "model": "gemini-3.8-flash",
+      "evidence": 2
+    }
   },
   {
     "id": "2026-12-29-enforce-mutual-exclusivity-between-overlay-canvases-and-navi",
@@ -1174,7 +1197,8 @@
     "howToApply": "When presenting modal pages alongside dedicated full-bleed canvas overlays, invoke explicit teardown methods on opposing surfaces prior to setting container visibility and starting entrance animations.",
     "category": "ui-ux",
     "topics": [
-      "windows-desktop"
+      "windows-desktop",
+      "maps-routes"
     ],
     "tags": [
       "winui3",
@@ -1189,6 +1213,16 @@
       "https://github.com/smile-plzz/Luma-windows-software/commit/c6f73d85adf1766d94efda836e052f8466fc81d0"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-29"
+    "lastSeen": "2026-12-29",
+    "related": [
+      "2026-12-23-do-not-rely-on-routed-events-from-collapsed-winui-controls-f",
+      "2026-12-28-guard-persistence-routines-against-uninitialized-lazy-ui-con",
+      "2026-12-19-batch-derivative-ui-state-resets-in-user-event-handlers-inst"
+    ],
+    "studied": {
+      "date": "2026-12-30",
+      "model": "gemini-3.8-flash",
+      "evidence": 1
+    }
   }
 ]
