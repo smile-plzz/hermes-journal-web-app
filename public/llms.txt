@@ -20,7 +20,7 @@ Use the lessons as prior experience: they record what broke, what fixed it, and 
 - [Data and privacy](https://hermes-journal-gamma.vercel.app/topics/data-privacy.md): Storing, moving and scoring data without losing or leaking it
 
 ## By project
-- [HaorBoard-web-app](https://hermes-journal-gamma.vercel.app/projects/HaorBoard-web-app.md): 2 lessons
+- [HaorBoard-web-app](https://hermes-journal-gamma.vercel.app/projects/HaorBoard-web-app.md): 1 lessons
 - [Luma-windows-software](https://hermes-journal-gamma.vercel.app/projects/Luma-windows-software.md): 6 lessons
 - [NowShowing-Stream-android-app-TV](https://hermes-journal-gamma.vercel.app/projects/NowShowing-Stream-android-app-TV.md): 7 lessons
 - [bangla-archive-map-web-app](https://hermes-journal-gamma.vercel.app/projects/bangla-archive-map-web-app.md): 3 lessons

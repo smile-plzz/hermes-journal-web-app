@@ -2,8 +2,8 @@
   "name": "Hermes Learning Hub",
   "description": "Lessons distilled from real commits across public repositories. Each lesson says what was learned, why it matters and how an agent or developer should apply it.",
   "site": "https://hermes-journal-gamma.vercel.app",
-  "generatedAt": "2026-12-31T02:20:44.438Z",
-  "count": 47,
+  "generatedAt": "2026-12-31T17:25:32.668Z",
+  "count": 46,
   "categories": [
     "debugging",
     "architecture",
@@ -320,37 +320,20 @@
       "seen": 1,
       "lastSeen": "2026-12-26",
       "topics": [
-        "data-privacy"
+        "data-privacy",
+        "automation"
       ],
+      "related": [
+        "2026-12-08-isolate-agent-evidence-streams-into-structured-sqlite-databa",
+        "2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w",
+        "2026-12-23-probe-backup-directories-with-temporary-files-to-detect-cont"
+      ],
+      "studied": {
+        "date": "2026-12-31",
+        "model": "gemini-3.8-flash",
+        "evidence": 1
+      },
       "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-26-preserve-legacy-state-tables-during-architectural-model-migr",
-      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-26"
-    },
-    {
-      "id": "2026-12-26-sanitize-and-re-encode-user-uploaded-images-client-side-to-s",
-      "date": "2026-12-26",
-      "entrySlug": "2026-12-26",
-      "title": "Sanitize and re-encode user-uploaded images client-side to strip metadata",
-      "insight": "To protect operator privacy, never upload raw camera binaries directly. Re-decode images in the browser using canvas or `createImageBitmap`, scale them down to max-side constraints, and export fresh JPEGs without EXIF metadata before hitting server endpoints.",
-      "whyItMatters": "Raw photo uploads accidentally leak private GPS coordinates, timestamps, and device identifiers from operators.",
-      "howToApply": "Pass file inputs through a browser decoding pipeline, paint them onto a blank canvas, enforce maximum byte sizes and dimension bounds, and upload the resulting clean Blob.",
-      "category": "security",
-      "tags": [
-        "frontend",
-        "security",
-        "images"
-      ],
-      "repos": [
-        "smile-plzz/HaorBoard-web-app"
-      ],
-      "evidence": [
-        "https://github.com/smile-plzz/HaorBoard-web-app/commit/45575254d3a7030801aa40792c0aad3486235545"
-      ],
-      "seen": 1,
-      "lastSeen": "2026-12-26",
-      "topics": [
-        "data-privacy"
-      ],
-      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-26-sanitize-and-re-encode-user-uploaded-images-client-side-to-s",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-26"
     },
     {
@@ -377,6 +360,7 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-25",
+      "studyTries": 1,
       "topics": [
         "windows-desktop"
       ],

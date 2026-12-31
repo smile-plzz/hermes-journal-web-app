@@ -914,7 +914,8 @@
       "https://github.com/smile-plzz/iBackup-windows-software/commit/1537a391b09453f43b645593fe256d3706921235"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-25"
+    "lastSeen": "2026-12-25",
+    "studyTries": 1
   },
   {
     "id": "2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met",
@@ -962,7 +963,21 @@
       "https://github.com/smile-plzz/HaorBoard-web-app/commit/ed7c45be606d533ca4235dac8a95f67ffc634032"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-26"
+    "lastSeen": "2026-12-26",
+    "topics": [
+      "data-privacy",
+      "automation"
+    ],
+    "related": [
+      "2026-12-08-isolate-agent-evidence-streams-into-structured-sqlite-databa",
+      "2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w",
+      "2026-12-23-probe-backup-directories-with-temporary-files-to-detect-cont"
+    ],
+    "studied": {
+      "date": "2026-12-31",
+      "model": "gemini-3.8-flash",
+      "evidence": 1
+    }
   },
   {
     "id": "2026-12-26-sanitize-and-re-encode-user-uploaded-images-client-side-to-s",
@@ -985,7 +1000,11 @@
       "https://github.com/smile-plzz/HaorBoard-web-app/commit/45575254d3a7030801aa40792c0aad3486235545"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-26"
+    "lastSeen": "2026-12-26",
+    "retired": {
+      "date": "2026-12-31",
+      "reason": "The repository does not implement client-side image re-decoding or metadata stripping, instead transmitting raw file blobs directly to the server via standard fetch requests."
+    }
   },
   {
     "id": "2026-12-27-normalize-hypergraph-clique-projections-by-event-size-to-pre",

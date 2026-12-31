@@ -76,6 +76,7 @@ Full text: https://hermes-journal-gamma.vercel.app/topics/maps-routes.md
 Full text: https://hermes-journal-gamma.vercel.app/topics/automation.md
 
 - [Validate LLM-generated documentation against source diffs to prevent hallucinated citations](https://hermes-journal-gamma.vercel.app/lessons/2026-12-29-validate-llm-generated-documentation-against-source-diffs-to)
+- [Preserve legacy state tables during architectural model migrations](https://hermes-journal-gamma.vercel.app/lessons/2026-12-26-preserve-legacy-state-tables-during-architectural-model-migr)
 - [Print descending chunk breakdowns when CI bundle budgets fail across framework upgrades](https://hermes-journal-gamma.vercel.app/lessons/2026-12-22-print-descending-chunk-breakdowns-when-ci-bundle-budgets-fai)
 - [Self-host variable web fonts to make scheduled CI builds offline-safe](https://hermes-journal-gamma.vercel.app/lessons/2026-12-15-self-host-variable-web-fonts-to-make-scheduled-ci-builds-off)
 - [Enforce automated citation integrity checks during report assembly](https://hermes-journal-gamma.vercel.app/lessons/2026-12-10-enforce-automated-citation-integrity-checks-during-report-as)
@@ -92,7 +93,6 @@ Full text: https://hermes-journal-gamma.vercel.app/topics/automation.md
 Full text: https://hermes-journal-gamma.vercel.app/topics/data-privacy.md
 
 - [Preserve legacy state tables during architectural model migrations](https://hermes-journal-gamma.vercel.app/lessons/2026-12-26-preserve-legacy-state-tables-during-architectural-model-migr)
-- [Sanitize and re-encode user-uploaded images client-side to strip metadata](https://hermes-journal-gamma.vercel.app/lessons/2026-12-26-sanitize-and-re-encode-user-uploaded-images-client-side-to-s)
 - [Compare file contents rather than relying solely on path metadata during duplicate identification](https://hermes-journal-gamma.vercel.app/lessons/2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met)
 - [Decouple immutable source point metadata from mutable user waypoint edits](https://hermes-journal-gamma.vercel.app/lessons/2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w)
 - [Normalise multi-category questionnaire scoring against achievable maximums](https://hermes-journal-gamma.vercel.app/lessons/2026-12-15-normalise-multi-category-questionnaire-scoring-against-achie)
