@@ -91,7 +91,6 @@ Full text: https://hermes-journal-gamma.vercel.app/topics/automation.md
 
 Full text: https://hermes-journal-gamma.vercel.app/topics/data-privacy.md
 
-- [Pin active track pointers and preserve back-stacks during playlist shuffles](https://hermes-journal-gamma.vercel.app/lessons/2026-12-27-pin-active-track-pointers-and-preserve-back-stacks-during-pl)
 - [Preserve legacy state tables during architectural model migrations](https://hermes-journal-gamma.vercel.app/lessons/2026-12-26-preserve-legacy-state-tables-during-architectural-model-migr)
 - [Sanitize and re-encode user-uploaded images client-side to strip metadata](https://hermes-journal-gamma.vercel.app/lessons/2026-12-26-sanitize-and-re-encode-user-uploaded-images-client-side-to-s)
 - [Compare file contents rather than relying solely on path metadata during duplicate identification](https://hermes-journal-gamma.vercel.app/lessons/2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met)

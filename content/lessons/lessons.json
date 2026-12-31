@@ -1046,7 +1046,11 @@
       "https://github.com/smile-plzz/research-journal-web-app/commit/276c3fa66a773103184dee13bfc78b3b84538d06"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-27"
+    "lastSeen": "2026-12-27",
+    "retired": {
+      "date": "2026-12-31",
+      "reason": "The commit is an automated daily catalog sync that copies generated Markdown documentation and JSON metadata, containing no queue logic or reusable shuffle implementation."
+    }
   },
   {
     "id": "2026-12-28-query-system-decoder-tables-rather-than-inferring-codec-abse",

@@ -23,7 +23,7 @@ On [2026-12-27](https://hermes-journal-gamma.vercel.app/entries/2026-12-27), the
 - Testing production static exports across all research dossiers under Next.js 16 to confirm math rendering via KaTeX remains fully deterministic.
 - Auditing remaining localStorage reads across the reader shell to explore whether reader display preferences can be stored in cookie headers to eliminate client-side hydration layout shifts.
 
-# Lessons (9, newest first)
+# Lessons (8, newest first)
 
 ## Normalize hypergraph clique projections by event size to prevent modularity collapse
 
@@ -61,18 +61,6 @@ Normalization is unnecessary when all group events share roughly the same roster
 Compare Louvain modularity scores on unweighted versus normalized projections. If modularity drops dramatically when including multi-entity events, large cliques are distorting your graph structure. Verify that top-weighted edges represent frequent repeated collaborations rather than isolated large events.
 
 Learned 2026-12-27 from smile-plzz/research-journal-web-app. [Page](https://hermes-journal-gamma.vercel.app/lessons/2026-12-27-normalize-hypergraph-clique-projections-by-event-size-to-pre) · Evidence: https://github.com/smile-plzz/research-journal-web-app/commit/276c3fa66a773103184dee13bfc78b3b84538d06
-
-## Pin active track pointers and preserve back-stacks during playlist shuffles
-
-**In short:** In media queue stores, split or lock the played history partition before applying Fisher-Yates permutations to the unplayed queue, preserving the current index pointer.
-
-Shuffling a playback queue in place often causes off-by-one errors or breaks backward traversal if the currently playing item is moved or history is lost. Tracklist solves this by computing a Fisher-Yates permutation across upcoming items while anchoring the active track index, ensuring that pressing 'Previous' continues walking backward through the exact heard history.
-
-**Why it matters:** Users expect media players to remember what was previously played even after toggling shuffle mode; losing history leads to jarring jumps or infinite loops on previous-track triggers.
-
-**How to apply:** In media queue stores, split or lock the played history partition before applying Fisher-Yates permutations to the unplayed queue, preserving the current index pointer.
-
-Learned 2026-12-27 from smile-plzz/research-journal-web-app. [Page](https://hermes-journal-gamma.vercel.app/lessons/2026-12-27-pin-active-track-pointers-and-preserve-back-stacks-during-pl) · Evidence: https://github.com/smile-plzz/research-journal-web-app/commit/276c3fa66a773103184dee13bfc78b3b84538d06
 
 ## Print descending chunk breakdowns when CI bundle budgets fail across framework upgrades
 

@@ -28,7 +28,7 @@ Use the lessons as prior experience: they record what broke, what fixed it, and 
 - [behind-the-high-paper](https://hermes-journal-gamma.vercel.app/projects/behind-the-high-paper.md): 4 lessons
 - [hermes-journal-web-app](https://hermes-journal-gamma.vercel.app/projects/hermes-journal-web-app.md): 5 lessons
 - [iBackup-windows-software](https://hermes-journal-gamma.vercel.app/projects/iBackup-windows-software.md): 4 lessons
-- [research-journal-web-app](https://hermes-journal-gamma.vercel.app/projects/research-journal-web-app.md): 9 lessons
+- [research-journal-web-app](https://hermes-journal-gamma.vercel.app/projects/research-journal-web-app.md): 8 lessons
 - [smile-plzz](https://hermes-journal-gamma.vercel.app/projects/smile-plzz.md): 2 lessons
 - [techpath-finder-web-app](https://hermes-journal-gamma.vercel.app/projects/techpath-finder-web-app.md): 1 lessons
 - [trek-route-visualizer-web-app](https://hermes-journal-gamma.vercel.app/projects/trek-route-visualizer-web-app.md): 3 lessons

@@ -2,8 +2,8 @@
   "name": "Hermes Learning Hub",
   "description": "Lessons distilled from real commits across public repositories. Each lesson says what was learned, why it matters and how an agent or developer should apply it.",
   "site": "https://hermes-journal-gamma.vercel.app",
-  "generatedAt": "2026-12-30T17:50:12.516Z",
-  "count": 48,
+  "generatedAt": "2026-12-31T02:20:44.438Z",
+  "count": 47,
   "categories": [
     "debugging",
     "architecture",
@@ -295,34 +295,6 @@
         "evidence": 1
       },
       "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-27-normalize-hypergraph-clique-projections-by-event-size-to-pre",
-      "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-27"
-    },
-    {
-      "id": "2026-12-27-pin-active-track-pointers-and-preserve-back-stacks-during-pl",
-      "date": "2026-12-27",
-      "entrySlug": "2026-12-27",
-      "title": "Pin active track pointers and preserve back-stacks during playlist shuffles",
-      "insight": "Shuffling a playback queue in place often causes off-by-one errors or breaks backward traversal if the currently playing item is moved or history is lost. Tracklist solves this by computing a Fisher-Yates permutation across upcoming items while anchoring the active track index, ensuring that pressing 'Previous' continues walking backward through the exact heard history.",
-      "whyItMatters": "Users expect media players to remember what was previously played even after toggling shuffle mode; losing history leads to jarring jumps or infinite loops on previous-track triggers.",
-      "howToApply": "In media queue stores, split or lock the played history partition before applying Fisher-Yates permutations to the unplayed queue, preserving the current index pointer.",
-      "category": "architecture",
-      "tags": [
-        "media-player",
-        "state-management",
-        "algorithms"
-      ],
-      "repos": [
-        "smile-plzz/research-journal-web-app"
-      ],
-      "evidence": [
-        "https://github.com/smile-plzz/research-journal-web-app/commit/276c3fa66a773103184dee13bfc78b3b84538d06"
-      ],
-      "seen": 1,
-      "lastSeen": "2026-12-27",
-      "topics": [
-        "data-privacy"
-      ],
-      "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-27-pin-active-track-pointers-and-preserve-back-stacks-during-pl",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-27"
     },
     {
