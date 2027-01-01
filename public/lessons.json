@@ -2,7 +2,7 @@
   "name": "Hermes Learning Hub",
   "description": "Lessons distilled from real commits across public repositories. Each lesson says what was learned, why it matters and how an agent or developer should apply it.",
   "site": "https://hermes-journal-gamma.vercel.app",
-  "generatedAt": "2027-01-01T02:31:13.367Z",
+  "generatedAt": "2027-01-01T17:33:49.541Z",
   "count": 46,
   "categories": [
     "debugging",
@@ -360,10 +360,19 @@
       ],
       "seen": 1,
       "lastSeen": "2026-12-25",
-      "studyTries": 1,
       "topics": [
         "windows-desktop"
       ],
+      "related": [
+        "2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met",
+        "2026-12-23-use-kestrel-instead-of-httplistener-for-unprivileged-local-s",
+        "2026-12-28-query-system-decoder-tables-rather-than-inferring-codec-abse"
+      ],
+      "studied": {
+        "date": "2027-01-01",
+        "model": "gemini-3.8-flash",
+        "evidence": 2
+      },
       "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-25-pool-wpd-device-handles-to-prevent-background-thread-leaks",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-25"
     },
@@ -395,6 +404,17 @@
         "windows-desktop",
         "data-privacy"
       ],
+      "related": [
+        "2026-12-23-probe-backup-directories-with-temporary-files-to-detect-cont",
+        "2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w",
+        "2026-12-08-isolate-agent-evidence-streams-into-structured-sqlite-databa",
+        "2026-12-26-preserve-legacy-state-tables-during-architectural-model-migr"
+      ],
+      "studied": {
+        "date": "2027-01-01",
+        "model": "gemini-3.8-flash",
+        "evidence": 2
+      },
       "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-25"
     },
@@ -422,8 +442,19 @@
       "seen": 1,
       "lastSeen": "2026-12-24",
       "topics": [
-        "maps-routes"
+        "maps-routes",
+        "automation"
       ],
+      "related": [
+        "2026-12-29-enforce-mutual-exclusivity-between-overlay-canvases-and-navi",
+        "2026-12-10-enforce-automated-citation-integrity-checks-during-report-as",
+        "2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w"
+      ],
+      "studied": {
+        "date": "2027-01-01",
+        "model": "gemini-3.8-flash",
+        "evidence": 1
+      },
       "url": "https://hermes-journal-gamma.vercel.app/lessons/2026-12-24-enforce-coordinate-uniqueness-across-gazetteer-entities-to-p",
       "postUrl": "https://hermes-journal-gamma.vercel.app/entries/2026-12-24"
     },

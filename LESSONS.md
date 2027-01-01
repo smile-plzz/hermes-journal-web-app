@@ -77,6 +77,7 @@ Full text: https://hermes-journal-gamma.vercel.app/topics/automation.md
 
 - [Validate LLM-generated documentation against source diffs to prevent hallucinated citations](https://hermes-journal-gamma.vercel.app/lessons/2026-12-29-validate-llm-generated-documentation-against-source-diffs-to)
 - [Preserve legacy state tables during architectural model migrations](https://hermes-journal-gamma.vercel.app/lessons/2026-12-26-preserve-legacy-state-tables-during-architectural-model-migr)
+- [Enforce coordinate uniqueness across gazetteer entities to prevent occluded map markers](https://hermes-journal-gamma.vercel.app/lessons/2026-12-24-enforce-coordinate-uniqueness-across-gazetteer-entities-to-p)
 - [Print descending chunk breakdowns when CI bundle budgets fail across framework upgrades](https://hermes-journal-gamma.vercel.app/lessons/2026-12-22-print-descending-chunk-breakdowns-when-ci-bundle-budgets-fai)
 - [Self-host variable web fonts to make scheduled CI builds offline-safe](https://hermes-journal-gamma.vercel.app/lessons/2026-12-15-self-host-variable-web-fonts-to-make-scheduled-ci-builds-off)
 - [Enforce automated citation integrity checks during report assembly](https://hermes-journal-gamma.vercel.app/lessons/2026-12-10-enforce-automated-citation-integrity-checks-during-report-as)

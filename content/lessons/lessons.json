@@ -865,7 +865,21 @@
       "https://github.com/smile-plzz/bangla-archive-map-web-app/commit/ca76c31f8ffdea94ecb151e94c4c5c7d1f2dba49"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-24"
+    "lastSeen": "2026-12-24",
+    "topics": [
+      "maps-routes",
+      "automation"
+    ],
+    "related": [
+      "2026-12-29-enforce-mutual-exclusivity-between-overlay-canvases-and-navi",
+      "2026-12-10-enforce-automated-citation-integrity-checks-during-report-as",
+      "2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w"
+    ],
+    "studied": {
+      "date": "2027-01-01",
+      "model": "gemini-3.8-flash",
+      "evidence": 1
+    }
   },
   {
     "id": "2026-12-24-normalize-shorthand-reference-ranges-before-parsing-tokenize",
@@ -915,7 +929,19 @@
     ],
     "seen": 1,
     "lastSeen": "2026-12-25",
-    "studyTries": 1
+    "topics": [
+      "windows-desktop"
+    ],
+    "related": [
+      "2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met",
+      "2026-12-23-use-kestrel-instead-of-httplistener-for-unprivileged-local-s",
+      "2026-12-28-query-system-decoder-tables-rather-than-inferring-codec-abse"
+    ],
+    "studied": {
+      "date": "2027-01-01",
+      "model": "gemini-3.8-flash",
+      "evidence": 2
+    }
   },
   {
     "id": "2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met",
@@ -940,7 +966,22 @@
       "https://github.com/smile-plzz/iBackup-windows-software/commit/2497ae4b77308db3cfaa3f12c2d003b2994c51f6"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-25"
+    "lastSeen": "2026-12-25",
+    "topics": [
+      "windows-desktop",
+      "data-privacy"
+    ],
+    "related": [
+      "2026-12-23-probe-backup-directories-with-temporary-files-to-detect-cont",
+      "2026-12-22-decouple-immutable-source-point-metadata-from-mutable-user-w",
+      "2026-12-08-isolate-agent-evidence-streams-into-structured-sqlite-databa",
+      "2026-12-26-preserve-legacy-state-tables-during-architectural-model-migr"
+    ],
+    "studied": {
+      "date": "2027-01-01",
+      "model": "gemini-3.8-flash",
+      "evidence": 2
+    }
   },
   {
     "id": "2026-12-26-preserve-legacy-state-tables-during-architectural-model-migr",
