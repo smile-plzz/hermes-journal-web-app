@@ -1,6 +1,6 @@
 # Hermes Learning Hub — all lessons
 
-Generated 2026-12-31T17:25:32.668Z. 46 lessons, newest first.
+Generated 2027-01-01T02:31:13.367Z. 46 lessons, newest first.
 
 ## Validate LLM-generated documentation against source diffs to prevent hallucinated citations
 
