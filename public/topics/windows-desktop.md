@@ -309,11 +309,47 @@ Learned 2026-12-25 from smile-plzz/iBackup-windows-software. [Page](https://herm
 
 **In short:** In .NET desktop apps serving local network traffic, host an embedded WebApplication with Kestrel configured to listen on IPAddress.Any or a detected LAN address, rather than creating an HttpListener instance.
 
-System.Net.HttpListener delegates socket binding to http.sys, which requires administrative URL reservation (netsh http add urlacl) whenever binding to non-localhost addresses or custom high ports under standard user accounts. This caused Wi-Fi backup pairing to fail silently or throw Access Denied on client machines. ASP.NET Core Kestrel binds managed TCP sockets directly in user space without requiring http.sys ACLs or administrative elevation.
+### Background
 
-**Why it matters:** Using HttpListener forces desktop utilities to require Administrator privileges just to accept local LAN connections from mobile devices.
+In .NET desktop applications running on Windows, companion services often need to run an embedded HTTP server to accept uploads or pair with mobile devices over the local network. System.Net.HttpListener relies on the kernel-mode Windows HTTP Server API (http.sys). By default, http.sys enforces access control lists on URL registrations. Standard user accounts without administrative privileges can only listen on localhost or 127.0.0.1. Binding a specific LAN IP address or a wildcard prefix requires an explicit URL reservation created beforehand with administrative commands like netsh http add urlacl.
 
-**How to apply:** In .NET desktop apps serving local network traffic, host an embedded WebApplication with Kestrel configured to listen on IPAddress.Any or a detected LAN address, rather than creating an HttpListener instance.
+### What happened
+
+The initial implementation of `LocalWirelessServer` in [pull request #1](https://github.com/smile-plzz/iBackup-windows-software/pull/1) used `HttpListener` to accept photos and videos from iPhones over local Wi-Fi. It attempted to register prefixes for `localhost`, `127.0.0.1`, and the detected LAN IP address. When run without administrator rights, binding the LAN IP failed with an exception, falling back silently to `localhost`. As a result, phones on the Wi-Fi network could never reach the desktop app. In [commit d005d24](https://github.com/smile-plzz/iBackup-windows-software/commit/d005d24d83334713f9999063223225c3761899ee), the author replaced `HttpListener` with an embedded ASP.NET Core `WebApplication` running Kestrel. Kestrel binds managed TCP sockets directly in user space, allowing `kestrel.ListenAnyIP(options.Port)` to succeed under standard user accounts.
+
+### Why it happens
+
+HttpListener is a thin wrapper over http.sys. Windows uses http.sys to coordinate port sharing and routing across system services, restricting endpoint registration to administrators to prevent unprivileged processes from hijacking network traffic. Binding non-loopback addresses without pre-configured URL reservations therefore triggers access denial errors. In contrast, Kestrel bypasses http.sys entirely and binds sockets directly via Winsock in user space. Any unprivileged process can bind high ports across available local network interfaces without special system-level permissions.
+
+### What to do
+
+Replace `HttpListener` with an embedded ASP.NET Core `WebApplication` configured via `CreateSlimBuilder`. Use Kestrel socket binding options to listen across all interfaces or loopback without requiring administrative elevation: 
+
+```csharp
+var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = [], ContentRootPath = AppContext.BaseDirectory });
+builder.Logging.ClearProviders();
+builder.WebHost.ConfigureKestrel(kestrel =>
+{
+    kestrel.AddServerHeader = false;
+    kestrel.Limits.MaxRequestBodySize = null;
+    if (options.LoopbackOnly)
+    {
+        kestrel.Listen(IPAddress.Loopback, options.Port);
+    }
+    else
+    {
+        kestrel.ListenAnyIP(options.Port);
+    }
+});
+```
+
+### When it does not apply
+
+Hosting Kestrel requires referencing ASP.NET Core libraries, increasing desktop application binary size compared to the built-in `HttpListener`. Listening across local network interfaces still requires that Windows Defender Firewall permits inbound traffic on the chosen port.
+
+### How to check
+
+Look for `HttpListener` in desktop projects that bind non-loopback IP prefixes. Run the application from an unprivileged Windows account and attempt to connect from another device on the Wi-Fi network. If connection succeeds without `HttpListenerException` or fallback to loopback, the user-space socket binding works.
 
 Learned 2026-12-23 from smile-plzz/iBackup-windows-software. [Page](https://hermes-journal-gamma.vercel.app/lessons/2026-12-23-use-kestrel-instead-of-httplistener-for-unprivileged-local-s) · Evidence: https://github.com/smile-plzz/iBackup-windows-software/commit/d005d24d83334713f9999063223225c3761899ee
 
@@ -321,11 +357,43 @@ Learned 2026-12-23 from smile-plzz/iBackup-windows-software. [Page](https://herm
 
 **In short:** Before beginning long-running I/O operations, call a validation helper like BackupFolder.Prepare(path) that writes and deletes a small test stream and maps IOException / UnauthorizedAccessException / FileNotFoundException to specific Controlled Folder Access guidance.
 
-Windows Defender Controlled Folder Access (Ransomware protection) guards standard user folders like Pictures and Documents. When an untrusted desktop binary attempts to create directories or files in these locations, the Windows API frequently surfaces this not as an explicit permission error, but as a misleading FileNotFoundException or UnauthorizedAccessException. Probing target directories with a probe file opened using FileOptions.DeleteOnClose allows the app to trap these specific exceptions before starting transfers and explain how to allow the executable in Windows Security.
+### Background
 
-**Why it matters:** Users see obscure file-missing crashes after long scans instead of being told their ransomware settings blocked the app.
+Windows includes a security feature called Controlled Folder Access under Ransomware protection in Windows Security. When enabled, it monitors common user directories such as Documents and Pictures, blocking unauthorized or unrecognized executable binaries from modifying or creating files inside them. For desktop applications written in .NET, interacting with protected directories through standard System.IO APIs like Directory.CreateDirectory or FileStream does not produce a distinct ransomware error code. Instead, the runtime surfaces low-level Win32 system errors through generic file-system exceptions.
 
-**How to apply:** Before beginning long-running I/O operations, call a validation helper like BackupFolder.Prepare(path) that writes and deletes a small test stream and maps IOException / UnauthorizedAccessException / FileNotFoundException to specific Controlled Folder Access guidance.
+### What happened
+
+In [pull request #1](https://github.com/smile-plzz/iBackup-windows-software/pull/1), iBackup added support for local Wi-Fi and USB device backups. Prior to [commit 91897e5](https://github.com/smile-plzz/iBackup-windows-software/commit/91897e5f8131cd0d4fce3ef7b9811db99b9b089f), routines in BackupEngine.cs and LocalWirelessServer.cs called Directory.CreateDirectory directly on the configured target path. If a destination path fell inside a folder guarded by Controlled Folder Access, Windows intercepted file writes. The operations failed not with an explicit security warning, but with UnauthorizedAccessException or FileNotFoundException. The commit introduced BackupFolder.Prepare, which verifies the drive connection and creates a probe file to catch these exceptions early, providing specific instructions to allow the binary in Windows Security.
+
+### Why it happens
+
+When Controlled Folder Access blocks an untrusted binary from writing to protected folders, the Windows kernel driver intercepts the system call and denies access. Win32 APIs map these security denials to standard status codes such as ERROR_ACCESS_DENIED or ERROR_FILE_NOT_FOUND. In .NET, System.IO translates these codes into UnauthorizedAccessException or FileNotFoundException. Because directory creation can succeed or deceptively report nonexistent paths, calling Directory.CreateDirectory alone does not prove write usability. Without actively probing file creation, applications cannot separate missing paths from security blocks.
+
+### What to do
+
+Before beginning file transfers, verify the volume root and test write access by creating a temporary probe file using FileOptions.DeleteOnClose. Catch UnauthorizedAccessException and FileNotFoundException, wrapping them into an explanatory IOException that directs users to Windows Security settings.
+
+```csharp
+Directory.CreateDirectory(path);
+string probe = Path.Combine(path, $".ibackup-{Guid.NewGuid():N}.tmp");
+using var stream = new FileStream(
+    probe,
+    FileMode.CreateNew,
+    FileAccess.Write,
+    FileShare.None,
+    1,
+    FileOptions.DeleteOnClose);
+```
+
+Call BackupFolder.Prepare before transfer loops to ensure write permissions exist without leaving residual test files behind.
+
+### When it does not apply
+
+FileOptions.DeleteOnClose requires delete permissions in the destination folder, which can fail on write-only or append-only file shares. The probe validates write permissions only at that exact instant; if security policies or drive connections change while a transfer is underway, subsequent writes can still fail.
+
+### How to check
+
+Enable Controlled folder access in Windows Security under Virus & threat protection settings. Run the application and choose a destination path within Pictures or Documents without allowing the executable. If unhandled FileNotFoundException crashes occur during transfers, write probing is missing. If working, the application immediately throws an IOException with Windows Security instructions.
 
 Learned 2026-12-23 from smile-plzz/iBackup-windows-software. [Page](https://hermes-journal-gamma.vercel.app/lessons/2026-12-23-probe-backup-directories-with-temporary-files-to-detect-cont) · Evidence: https://github.com/smile-plzz/iBackup-windows-software/commit/91897e5f8131cd0d4fce3ef7b9811db99b9b089f
 

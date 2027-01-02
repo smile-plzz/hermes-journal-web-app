@@ -769,7 +769,20 @@
       "https://github.com/smile-plzz/iBackup-windows-software/commit/d005d24d83334713f9999063223225c3761899ee"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-23"
+    "lastSeen": "2026-12-23",
+    "topics": [
+      "windows-desktop"
+    ],
+    "related": [
+      "2026-12-23-probe-backup-directories-with-temporary-files-to-detect-cont",
+      "2026-12-25-pool-wpd-device-handles-to-prevent-background-thread-leaks",
+      "2026-12-28-query-system-decoder-tables-rather-than-inferring-codec-abse"
+    ],
+    "studied": {
+      "date": "2027-01-02",
+      "model": "gemini-3.8-flash",
+      "evidence": 1
+    }
   },
   {
     "id": "2026-12-23-probe-backup-directories-with-temporary-files-to-detect-cont",
@@ -793,7 +806,21 @@
       "https://github.com/smile-plzz/iBackup-windows-software/commit/91897e5f8131cd0d4fce3ef7b9811db99b9b089f"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-23"
+    "lastSeen": "2026-12-23",
+    "topics": [
+      "windows-desktop"
+    ],
+    "related": [
+      "2026-12-23-use-kestrel-instead-of-httplistener-for-unprivileged-local-s",
+      "2026-12-25-compare-file-contents-rather-than-relying-solely-on-path-met",
+      "2026-12-25-pool-wpd-device-handles-to-prevent-background-thread-leaks",
+      "2026-12-28-query-system-decoder-tables-rather-than-inferring-codec-abse"
+    ],
+    "studied": {
+      "date": "2027-01-02",
+      "model": "gemini-3.8-flash",
+      "evidence": 1
+    }
   },
   {
     "id": "2026-12-23-target-action-specific-automation-types-instead-of-generic-n",
@@ -903,7 +930,21 @@
       "https://github.com/smile-plzz/bangla-archive-map-web-app/commit/ca76c31f8ffdea94ecb151e94c4c5c7d1f2dba49"
     ],
     "seen": 1,
-    "lastSeen": "2026-12-24"
+    "lastSeen": "2026-12-24",
+    "topics": [
+      "research-evidence",
+      "automation"
+    ],
+    "related": [
+      "2026-12-10-enforce-automated-citation-integrity-checks-during-report-as",
+      "2026-12-29-validate-llm-generated-documentation-against-source-diffs-to",
+      "2026-12-17-parse-invariant-numeric-tokens-when-legacy-fonts-corrupt-non"
+    ],
+    "studied": {
+      "date": "2027-01-02",
+      "model": "gemini-3.8-flash",
+      "evidence": 1
+    }
   },
   {
     "id": "2026-12-25-pool-wpd-device-handles-to-prevent-background-thread-leaks",
